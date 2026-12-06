@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a12">
-<title>Muerte a Medianoche · Modelo 3</title>
+<title>Muerte a Medianoche</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0a12;--panel:#141422;--panel2:#1e1e30;--line:#302840;--cream:#e8e0f0;--sand:#cfc6e0;--muted:#a098b0;--red2:#ff2d78;--gold:#00ffcc;--amber:#ffe04a;
@@ -250,16 +250,13 @@ const V={
     ${un?'<a class="btn main" href="#/casos">ABRIR CASOS</a>'
         :`<button class="btn gold" id="pedirclave">INGRESE CLAVE DE COMPRA</button>
     <form id="f-key" autocomplete="off" hidden style="margin-top:6px"><input type="text" name="k" placeholder="TU CLAVE" aria-label="Clave de compra"><button class="btn main" type="submit">Desbloquear</button><div class="err" id="kmsg"></div></form>`}</div>`;
-  const t2=`<div class="card lock"><div class="bloq">NO DISPONIBLE EN ESTA PRUEBA</div>
-    <div class="ghead"><div class="gtxt"><h2>Trilogía Escape Room</h2><div class="muted small">Sólo los mejores escaparán</div></div><img class="gimg" src="img/grupo-trilogia.jpg" alt=""></div>
-    <p>3 aventuras con cartas, audio y cerradura final.</p></div>`;
-  return `<div class="panel"><div class="kick" style="margin-top:6px">Total Nova</div><h2 style="font-size:1.8rem">Elige tu juego</h2><p class="muted">Cada juego se abre con la clave de su compra. Ten a mano tu e-book, tu smartphone y a jugar!!</p>${t1}${t2}</div>`;},
+  return `<div class="panel"><div class="kick" style="margin-top:6px">Total Nova</div><h2 style="font-size:1.8rem">Elige tu juego</h2><p class="muted">Cada juego se abre con la clave de su compra. Ten a mano tu e-book, tu smartphone y a jugar!!</p>${t1}</div>`;},
  casos(){
   if(!S.key)return V.home();const c=C();
   const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
   const st=n=>c.n===n&&c.solved?'Resuelto':c.n===n&&c.started?'En curso':'Sin empezar';
   return `<div class="panel"><div class="kick" style="margin-top:6px">Muerte a Medianoche · Temporada 1</div><h2 style="font-size:1.8rem">Elige un caso</h2><p class="muted">Cada caso tiene su propio cronómetro. Toca uno para ver cómo comenzar.</p>`+
-   LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">Caso ${it.n} · ${cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos`:'Próximamente en el Modelo 3'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
+   LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">Caso ${it.n} · ${cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos`:'Próximamente'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
     return ok?`<a class="card" href="#/c${it.n}">${head}</a>`:`<div class="card lock">${head}</div>`;}).join('')+`</div>`;},
  idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Sigue las instrucciones del ebook. Usa el botón de QR cuando te lo pida.':'Usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
  otraPartida(){SFX.bad();const c=C();return `<div class="panel"><div class="kick">Partida en curso</div><h2>Tienes abierto el Caso ${c.n}</h2><p>Solo se puede jugar un caso a la vez, y este código es de otro caso. Si quieres cambiar, abandona la partida del Caso ${c.n}: se perderá su progreso y el cronómetro.</p><button class="btn main" id="abandonar">Abandonar el Caso ${c.n} y seguir</button><div class="back">O vuelve al ebook y continúa con tu partida actual.</div></div>`;},
