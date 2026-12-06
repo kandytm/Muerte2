@@ -119,7 +119,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}
 <section id="game" aria-label="Juego"><img id="game-img" alt=""><div class="veil"></div><div class="nm"><div class="sub" id="game-sub"></div><h1 id="game-name"></h1></div></section>
 <main id="main"><div id="view"></div><div id="pausa"><b>PAUSA</b><div class="muted">El reloj y la música están detenidos.</div><button class="btn gold" id="b-resume" style="max-width:320px">▶ Continuar</button></div></main>
 
-<div id="scan" class="sheet"><div class="in"><h3>Escanear un código</h3><video id="scanv" playsinline muted></video><div class="small muted" id="scanmsg">Apunta la cámara al código QR del ebook.</div>
+<div id="scan" class="sheet"><div class="in"><h3>Escanear un código</h3><video id="scanv" playsinline muted></video><div class="small muted" id="scandiag" style="font-family:monospace;font-size:.7rem;margin-top:4px"></div><div class="small muted" id="scanmsg">Apunta la cámara al código QR del ebook.</div>
   <label class="btn gold" style="cursor:pointer">📷 ESCANEA CÓDIGO QR<input id="scanfile" type="file" accept="image/*" capture="environment" hidden></label><button class="btn" id="scan-x">Cerrar</button></div></div>
 <div id="xsheet" class="sheet"><div class="in"><h3>Confirma salir</h3><div class="small muted">Ya no podrá retomar el juego en curso. El cronómetro y la música se detienen y la partida se pierde: habrá que empezar de nuevo.</div>
   <button class="btn" id="x-no">Seguir jugando</button><button class="btn gold" id="x-si">Sí, salir</button></div></div>
@@ -405,20 +405,25 @@ document.addEventListener('pointerdown',()=>{const c=C();if(c.started&&!c.paused
 const Scan={stream:null,raf:0,det:null,busy:false,
  async open(){$('#scan').classList.add('open');$('#scanv').style.display='';$('#scanmsg').textContent='Apunta la cámara a un solo código QR del ebook y acércate hasta que llene buena parte de la imagen. Si no lo lee, toca «ESCANEA CÓDIGO QR» para tomarle una foto.';
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scanv').style.display='none';$('#scanmsg').textContent='Toma una foto del código QR (acércate hasta que llene buena parte de la foto).';$('#scanfile').click();return;}
-  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('#scanv');v.srcObject=this.stream;await v.play();this.loop();}
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});const v=$('#scanv');v.srcObject=this.stream;await v.play();try{const tr=this.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){}this.n=0;this.loop();}
   catch(e){$('#scanv').style.display='none';$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Toca «ESCANEA CÓDIGO QR» y apunta al QR.';}},
- close(){cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}$('#scanv').srcObject=null;$('#scan').classList.remove('open');},
+ close(){const dg=$('#scandiag');if(dg)dg.textContent='';cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}$('#scanv').srcObject=null;$('#scan').classList.remove('open');},
  lib(){if(window.jsQR)return Promise.resolve(true);return new Promise(r=>{const s=document.createElement('script');s.src='vendor/jsQR.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s);});},
  async decode(cv){if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(cv);if(r.length)return r[0].rawValue;}catch(e){}}
   if(await this.lib()){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);const q=jsQR(d.data,cv.width,cv.height);if(q)return q.data;}return null;},
  loop(){const v=$('#scanv'),cv=document.createElement('canvas');let k=0;const step=async()=>{if(!this.stream)return;
-   if(v.readyState>=2&&!this.busy&&v.videoWidth){this.busy=true;
-     /* cada vuelta prueba una zona distinta del cuadro (completo, centro 60 %, centro 40 %) y un tamaño que jsQR lee bien */
-     const W=v.videoWidth,H=v.videoHeight,f=[1,.6,.4][k++%3],sw=Math.round(W*f),sh=Math.round(H*f),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2),sc=Math.min(1,(f===1?1000:720)/Math.max(sw,sh));
-     cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);const x=cv.getContext('2d');x.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
-     let t=await this.decode(cv);
-     if(!t&&k%2===0){x.filter='grayscale(1) contrast(1.8)';x.drawImage(cv,0,0);x.filter='none';t=await this.decode(cv);}
-     this.busy=false;if(t&&this.handle(t))return;}
+   if(v.readyState>=2&&!this.busy&&v.videoWidth){this.busy=true;let t=null;this.n=(this.n||0)+1;const dg=$('#scandiag');if(dg)dg.textContent='Cámara '+v.videoWidth+'×'+v.videoHeight+' · intentos: '+this.n+' · '+('BarcodeDetector' in window?'lector nativo + jsQR':'jsQR')+' · sin código a la vista';
+    try{
+     if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(v);if(r.length)t=r[0].rawValue;}catch(e){}}
+     if(!t){
+      /* cada vuelta prueba una zona distinta del cuadro (completo, centro 60 %, centro 40 %) y un tamaño que jsQR lee bien */
+      const W=v.videoWidth,H=v.videoHeight,f=[1,.6,.4][k++%3],sw=Math.round(W*f),sh=Math.round(H*f),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2),sc=Math.min(1,(f===1?1000:720)/Math.max(sw,sh));
+      cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+      t=await this.decode(cv);
+      if(!t&&k%2===0){x.filter='grayscale(1) contrast(1.8)';x.drawImage(cv,0,0);x.filter='none';t=await this.decode(cv);}
+     }
+    }catch(e){}finally{this.busy=false;}
+    if(t&&this.handle(t))return;}
    this.raf=requestAnimationFrame(()=>setTimeout(step,100));};step();},
  handle(text){let h='';try{h=new URL(text,location.href).hash;}catch(e){}
   if(/^#\/casos$/.test(h)){this.close();toast('Código leído');go(h);return true;}
