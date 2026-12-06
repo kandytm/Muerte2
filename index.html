@@ -406,8 +406,8 @@ document.addEventListener('pointerdown',()=>{const c=C();if(c.started&&!c.paused
 const Scan={stream:null,raf:0,det:null,busy:false,
  async open(){$('#scan').classList.add('open');$('#scanv').style.display='';$('#scanmsg').textContent='Apunta la cámara a un solo código QR del ebook y acércate hasta que llene buena parte de la imagen. Si no lo lee, toca «ESCANEA CÓDIGO QR» para tomarle una foto.';
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scanv').style.display='none';$('#scanmsg').textContent='Toma una foto del código QR (acércate hasta que llene buena parte de la foto).';$('#scanfile').click();return;}
-  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});const v=$('#scanv');v.srcObject=this.stream;await v.play();try{const tr=this.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){}this.n=0;this.loop();}
-  catch(e){$('#scanv').style.display='none';$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Toca «ESCANEA CÓDIGO QR» y apunta al QR.';}},
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});const v=$('#scanv');v.setAttribute('playsinline','');v.muted=true;v.srcObject=this.stream;$('#scandiag').textContent='Cámara conectada, iniciando imagen…';v.play().catch(()=>{});try{const tr=this.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){}this.n=0;this.loop();}
+  catch(e){$('#scanv').style.display='none';$('#scandiag').textContent='Error de cámara: '+(e&&e.name||e);$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Toca «ESCANEA CÓDIGO QR» y apunta al QR.';}},
  close(){const dg=$('#scandiag');if(dg)dg.textContent='';cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}$('#scanv').srcObject=null;$('#scan').classList.remove('open');},
  lib(){if(window.jsQR)return Promise.resolve(true);return new Promise(r=>{const s=document.createElement('script');s.src='vendor/jsQR.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s);});},
  async decode(cv){if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(cv);if(r.length)return r[0].rawValue;}catch(e){}}
@@ -415,7 +415,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
  loop(){const v=$('#scanv'),cv=document.createElement('canvas');let k=0;const step=async()=>{if(!this.stream)return;
    if(v.readyState>=2&&!this.busy&&v.videoWidth){this.busy=true;let t=null;this.n=(this.n||0)+1;const dg=$('#scandiag');if(dg)dg.textContent='Cámara '+v.videoWidth+'×'+v.videoHeight+' · intentos: '+this.n+' · '+('BarcodeDetector' in window?'lector nativo + jsQR':'jsQR')+' · sin código a la vista';
     try{
-     if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(v);if(r.length)t=r[0].rawValue;}catch(e){}}
+     if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await Promise.race([this.det.detect(v),new Promise((_,j)=>setTimeout(j,600))]);if(r.length)t=r[0].rawValue;}catch(e){}}
      if(!t){
       /* cada vuelta prueba una zona distinta del cuadro (completo, centro 60 %, centro 40 %) y un tamaño que jsQR lee bien */
       const W=v.videoWidth,H=v.videoHeight,f=[1,.6,.4][k++%3],sw=Math.round(W*f),sh=Math.round(H*f),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2),sc=Math.min(1,(f===1?1000:720)/Math.max(sw,sh));
@@ -425,6 +425,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
      }
     }catch(e){}finally{this.busy=false;}
     if(t&&this.handle(t))return;}
+   if(!(v.readyState>=2&&v.videoWidth)){const dg=$('#scandiag');if(dg)dg.textContent='Esperando imagen de la cámara… (estado '+v.readyState+')';}
    this.raf=requestAnimationFrame(()=>setTimeout(step,100));};step();},
  handle(text){let h='';try{h=new URL(text,location.href).hash;}catch(e){}
   if(/^#\/casos$/.test(h)){this.close();toast('Código leído');go(h);return true;}
