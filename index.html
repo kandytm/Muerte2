@@ -187,10 +187,12 @@ const hard=()=>C().started&&(C().profile==='inspector'||C().duel);
 function penalize(ms,msg){const c=C();if(!c.started||c.end)return;c.penalty=(c.penalty||0)+ms;save();toast(msg);tick();}
 
 /* ================= audio ================= */
+const POOL_MM=['ambiente-c1.mp3','ambiente-c2.mp3','ambiente-c3.mp3','ambiente-c4.mp3','ambiente-c5.mp3','ambiente-c6.mp3','musica-1.mp3','musica-2.mp3','musica-3.mp3','musica-4.mp3'];   /* sorteo por partida en los casos 1–6; Final y Trilogía conservan su música */
 const Music={el:null,on:false,duck:false,
   vol(){return S.vol*(this.duck?.3:1);},
   apply(){if(this.el)this.el.volume=Math.min(1,this.on?this.vol():0);Tick.apply();},
-  start(){this.on=true;if(!this.el){this.el=new Audio('audio/'+K.music);this.el.loop=true;}this.el.volume=Math.min(1,this.vol());this.el.play().catch(()=>{});Tick.start();this.apply();},
+  pick(){const pool=(K.n>=1&&K.n<=6)?POOL_MM:[K.music];const c=C();let op=pool.filter(f=>f!==S.lastMus);if(!op.length)op=pool;const f=op[Math.floor(Math.random()*op.length)];c.mus=f;S.lastMus=f;save();return f;},
+  start(){this.on=true;const c=C();const f=c.mus||this.pick();if(!this.el||this.f!==f){if(this.el)this.el.pause();this.el=new Audio('audio/'+f);this.el.loop=true;this.f=f;}this.el.volume=Math.min(1,this.vol());this.el.play().catch(()=>{});Tick.start();this.apply();},
   stop(){this.on=false;if(this.el)this.el.pause();this.apply();}};
 const Tick={el:null,start(){if(!this.el){this.el=new Audio('audio/tictac.mp3');this.el.loop=true;this.el.volume=0;}this.apply();},
   lvl(){const c=C();return(S.tick!==false&&Music.on&&c.started&&!c.paused&&!c.end&&!c.defeated)?S.tickVol*(Music.duck?.25:1):0;},
