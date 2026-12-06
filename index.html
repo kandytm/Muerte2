@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>Muerte a Medianoche · Modelo 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a12;--panel:#141422;--panel2:#1e1e30;--line:#302840;--cream:#e8e0f0;--sand:#cfc6e0;--muted:#a098b0;--red2:#ff2d78;--gold:#00ffcc;--amber:#ffe04a;
+  --sans:'Inter',system-ui,sans-serif;--display:'Sora',system-ui,sans-serif;--mono:'Space Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:19px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  background-image:radial-gradient(circle at 12% 8%,rgba(255,45,120,.09),transparent 42%),radial-gradient(circle at 88% 18%,rgba(0,255,204,.07),transparent 40%)}
+button{font-family:var(--mono);cursor:pointer}
+/* ===== Zona del reloj: 25 % de la pantalla ===== */
+#top{flex:0 0 25dvh;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:max(8px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line);background:rgba(10,10,18,.94)}
+.cap{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sand);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#timer{font-family:var(--mono);font-weight:700;font-size:min(25vw,13.5dvh);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(0,255,204,.25)}
+#timer.low{color:var(--red2);text-shadow:0 0 22px rgba(255,45,120,.45)} #timer.paused{opacity:.4}
+.bar{display:flex;gap:8px;justify-content:center;width:100%}
+.ibtn{width:52px;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--cream);font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center}
+.ibtn:disabled{opacity:.3} .ibtn.on{border-color:var(--gold);color:var(--gold)}
+.ibtn svg{width:26px;height:26px}
+.ibtn.scan{flex-direction:column;gap:2px;width:58px;padding:0;white-space:nowrap;font-size:.5rem;font-weight:700;letter-spacing:.04em;line-height:1;font-family:inherit}
+.ibtn.scan svg{width:22px;height:22px}
+/* ===== Banda fija del juego: imagen referencial + nombre (25 %), igual en todos los juegos ===== */
+#game{flex:0 0 25dvh;min-height:120px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#000}
+#game img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center var(--foco,40%)}
+#game .veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,18,.92) 0%,rgba(10,10,18,.35) 55%,rgba(10,10,18,0) 100%)}
+#game.titulado .veil,#game.titulado .nm{display:none}
+#game .nm{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;text-align:center}
+#game .nm .sub:empty{display:none}
+#game .nm .sub{font-family:var(--mono);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-shadow:0 1px 6px #000}
+#game .nm h1{font-family:var(--display);font-size:clamp(1.15rem,5.4vw,1.6rem);line-height:1.15;margin:2px 0 0;text-shadow:0 2px 10px #000;text-wrap:balance}
+/* ===== Zona de contenido (el resto de la pantalla; se ajusta al QR y al avance) ===== */
+#main{flex:1;min-height:0;overflow-y:auto;position:relative;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
+.idle{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--sand)}
+.idle .big{font-family:var(--display);font-size:1.3rem;line-height:1.25}
+.panel{max-width:620px;margin:0 auto}
+h2{font-family:var(--display);font-size:1.45rem;line-height:1.2;margin:.1em 0 .5em}
+.kick{font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.muted{color:var(--muted)} .small{font-size:.9rem}
+.card{background:rgba(20,20,34,.85);border:1px solid rgba(255,45,120,.3);border-radius:6px;padding:16px;margin:12px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--cream);font-size:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;margin-top:10px}
+.btn.main{border-color:rgba(255,45,120,.6);color:var(--red2);background:var(--panel)}
+.btn.gold{border-color:rgba(0,255,204,.6);color:var(--gold);background:var(--panel)}
+.btn:disabled{opacity:.35}
+input[type=text]{width:100%;min-height:58px;border-radius:12px;border:1px solid var(--line);background:#0b0f17;color:var(--cream);font-family:var(--mono);font-size:1.35rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;text-align:center;margin-top:8px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.ok{color:var(--gold);font-family:var(--mono);font-weight:700}
+.err{color:var(--red2);font-family:var(--mono);margin-top:10px}
+.back{margin-top:16px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(0,255,204,.07);font-size:1rem}
+.stamp{display:inline-block;border:4px solid var(--red2);color:var(--red2);font-family:var(--mono);font-weight:700;font-size:1.5rem;letter-spacing:.2em;padding:6px 16px;transform:rotate(-6deg);border-radius:6px;margin:8px 0;animation:st .5s cubic-bezier(.2,2,.4,1)}
+@keyframes st{from{transform:rotate(-6deg) scale(2.2);opacity:0}}
+.shake{animation:sh .4s}@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--cream);font-size:.9rem}
+.seg button.on{border-color:var(--gold);color:var(--gold)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--panel2);cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--red2);width:22px;height:22px;flex:none}.opt:has(input:checked){border-color:var(--gold)}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-family:var(--display);font-size:1.2rem;margin-bottom:6px;color:var(--sand)}
+.who{font-family:var(--display);font-size:1.5rem}.meta{font-family:var(--mono);font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.bars{display:flex;gap:4px;align-items:flex-end;height:34px;justify-content:center;margin:12px 0}.bars i{display:block;width:6px;height:8px;background:var(--gold);border-radius:3px}
+.playing .bars i{animation:bar .8s infinite ease-in-out}.playing .bars i:nth-child(2){animation-delay:.15s}.playing .bars i:nth-child(3){animation-delay:.3s}.playing .bars i:nth-child(4){animation-delay:.45s}.playing .bars i:nth-child(5){animation-delay:.6s}
+@keyframes bar{50%{height:32px}}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3 .btn{margin-top:6px;padding:8px 4px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats div{background:var(--panel2);border-radius:10px;padding:10px 4px}.stats b{display:block;font-family:var(--mono);font-size:1.3rem}.stats span{font-size:.72rem;color:var(--muted);text-transform:uppercase;font-family:var(--mono)}
+.rank{font-family:var(--display);font-size:3.6rem;color:var(--gold);line-height:1}
+.word{display:inline-block;font-family:var(--mono);font-weight:700;letter-spacing:.3em;border:2px dashed var(--gold);color:var(--gold);padding:8px 16px;border-radius:8px}
+.paper{background:#efe5d0;color:#231d14;border-radius:4px;padding:14px;font-family:Georgia,serif;font-size:1rem}
+.paper strong{color:#5b1712}
+/* ===== Modo lista (home y listado de casos): página completa como en el Modelo 2 ===== */
+#hhud{flex:0 0 auto;background:rgba(10,10,18,.92);border-bottom:1px solid var(--line);padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+#hhud .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px}
+#hhud .name{flex:1;min-width:0;font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hhud .name.brand b{display:block;color:var(--cream);font-family:var(--display);font-size:1.2rem;letter-spacing:.1em}
+#hhud .name.brand span{display:block;font-size:.62rem;letter-spacing:.14em;color:var(--sand);margin-top:2px}
+.brand-logo{width:68px;height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:2px 4px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-logo img{width:100%;height:100%;object-fit:contain;display:block}
+body:not(.modo-lista) #hhud{display:none}
+#hhud .ibtn:last-child{margin-left:auto}
+@media(max-width:420px){#hhud .name:not(.brand){display:none}}
+body.modo-lista #top,body.modo-lista #game,body.modo-lista #pausa{display:none!important}
+a.card{display:block;text-decoration:none;color:inherit}
+.ghead{display:flex;gap:12px;align-items:center;justify-content:space-between}.ghead .gtxt{flex:1;min-width:0}
+.gimg{flex:0 0 36%;max-width:170px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid rgba(255,45,120,.35);box-shadow:0 0 14px rgba(255,45,120,.18)}
+.ghead h2{font-size:1.15rem;margin:.1em 0;overflow-wrap:anywhere}
+.card.lock{border-style:dashed}.card.lock .gimg{filter:saturate(.55) brightness(.8)}.card.lock h2,.card.lock p,.card.lock .muted{opacity:.6}
+.bloq{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--amber);border:1px solid rgba(255,224,74,.55);border-radius:4px;padding:2px 9px;margin-bottom:8px}
+/* pausa */
+#pausa{position:absolute;inset:0;background:rgba(10,10,18,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;text-align:center;padding:20px}
+#pausa.on{display:flex}#pausa b{font-family:var(--display);font-size:2rem;letter-spacing:.2em}
+/* hojas */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.65);display:none;align-items:flex-end}.sheet.open{display:flex}
+.sheet .in{background:var(--panel);width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));border:1px solid var(--line);max-height:88dvh;overflow-y:auto}
+.sheet h3{font-family:var(--display);margin:.1em 0 .4em}
+input[type=range]{width:100%;accent-color:var(--gold);height:34px}
+#scanv{width:100%;border-radius:12px;background:#000;max-height:42vh;object-fit:cover;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:#1a0010;border:1px solid var(--red2);color:var(--red2);font-family:var(--mono);font-weight:700;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:60;text-align:center;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header id="hhud"><div class="in" id="hhud-in"></div></header>
+<header id="top">
+  <div class="cap" id="cap">Cronómetro</div>
+  <div id="timer">--:--</div>
+  <div class="bar">
+    <button class="ibtn" id="b-back" aria-label="Volver atrás">←</button>
+    <button class="ibtn" id="b-home" aria-label="Ir al inicio">⌂</button>
+    <button class="ibtn" id="b-pause" aria-label="Pausa o continuar">⏸</button>
+    <button class="ibtn" id="b-restart" aria-label="Reiniciar partida">↺</button>
+    <button class="ibtn" id="b-cfg" aria-label="Configuración">⚙</button>
+    <button class="ibtn on scan" id="b-scan" aria-label="Escanear código QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg><span>SCAN</span></button>
+  </div>
+</header>
+<section id="game" aria-label="Juego"><img id="game-img" alt=""><div class="veil"></div><div class="nm"><div class="sub" id="game-sub"></div><h1 id="game-name"></h1></div></section>
+<main id="main"><div id="view"></div><div id="pausa"><b>PAUSA</b><div class="muted">El reloj y la música están detenidos.</div><button class="btn gold" id="b-resume" style="max-width:320px">▶ Continuar</button></div></main>
+
+<div id="scan" class="sheet"><div class="in"><h3>Escanear un código</h3><video id="scanv" playsinline muted></video><div class="small muted" id="scanmsg">Apunta la cámara al código QR del ebook.</div>
+  <label class="btn gold" style="cursor:pointer">📷 ESCANEA CÓDIGO QR<input id="scanfile" type="file" accept="image/*" capture="environment" hidden></label><button class="btn" id="scan-x">Cerrar</button></div></div>
+<div id="xsheet" class="sheet"><div class="in"><h3>Confirma salir</h3><div class="small muted">Ya no podrá retomar el juego en curso. El cronómetro y la música se detienen y la partida se pierde: habrá que empezar de nuevo.</div>
+  <button class="btn" id="x-no">Seguir jugando</button><button class="btn gold" id="x-si">Sí, salir</button></div></div>
+<div id="rsheet" class="sheet"><div class="in"><h3>¿Reiniciar la partida?</h3><div class="small muted">Se borran el tiempo, las pistas y el progreso. El cronómetro vuelve a empezar y habrá que escanear de nuevo el código de inicio.</div>
+  <button class="btn" id="r-no">Cancelar</button><button class="btn gold" id="r-si">Sí, reiniciar</button></div></div>
+<div id="cfg" class="sheet"><div class="in"><h3>Configuración</h3>
+  <div class="kick">Volumen de la música</div><input id="vol" type="range" min="0" max="100" value="55">
+  <div class="kick" style="margin-top:12px">Tic-tac del reloj</div><div class="seg"><button id="tk">Activado</button></div><input id="tvol" type="range" min="0" max="100" value="50" aria-label="Volumen del tic-tac">
+  <div class="kick" style="margin-top:12px">Reglas de tiempo</div><div class="small muted">Cuenta regresiva del tiempo máximo del caso (<b id="reglas-t">60:00</b>); en Inspector, 20% menos. Cada error resta 2:00 y cada pista, 2:00. Retos opcionales: +2:00 si aciertas, −1:00 si fallas. <b>Novato</b>: se puede pausar y reiniciar; si se acaba el tiempo igual puedes terminar, con rango C. <b>Inspector</b>: sin pausa ni reinicio; al llegar a 00:00 el caso termina. <b>Duelo</b>: como Inspector, con una sola acusación.</div>
+  <div id="cfg-duelo"></div>
+  <button class="btn gold" id="cfg-x">Cerrar</button></div></div>
+
+<script src="config.js"></script>
+<script src="caso1.js?v=3"></script>
+<script src="caso2.js?v=3"></script>
+<script src="caso3.js?v=3"></script>
+<script src="caso4.js?v=3"></script>
+<script src="caso5.js?v=3"></script>
+<script src="caso6.js?v=3"></script>
+<script>
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const norm=t=>(t||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+function h53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+const KEYS={};if(window.MODO_PRUEBA)KEYS[h53('MEDIANOCHE')]=1;(window.CLAVES_VENTA&&window.CLAVES_VENTA.mm1||[]).forEach(h=>KEYS[h]=1);
+/* Banda fija: imagen referencial + nombre del juego. Cada juego define la suya; la banda no cambia durante la partida. */
+/* Banda fija: imagen referencial + nombre del juego. Cada caso define la suya; la banda no cambia durante la partida. */
+const FOCOS={1:'65%',2:'55%',3:'50%',4:'50%',5:'50%',6:'50%'};   /* qué franja vertical de la imagen se ve en la banda */
+let K=null,CUR=0,LIMIT0=0,JUEGO=null;
+const enJuego=h=>/^#\/c\d+(\/|$)/.test(h);
+function setCaso(n){if(!CASOS[n]||CUR===n)return;CUR=n;K=CASOS[n];LIMIT0=K.limitMin*60000;
+  JUEGO={nombre:K.titulo,sub:'Caso '+K.n,img:'img/c'+n+'.jpg',tituloEnImagen:false,foco:FOCOS[n]||'50%'};
+  const g=$('#game');$('#game-img').src=JUEGO.img;$('#game-img').alt=JUEGO.nombre;g.style.setProperty('--foco',JUEGO.foco);g.classList.toggle('titulado',!!JUEGO.tituloEnImagen);
+  $('#game-name').textContent=JUEGO.nombre;$('#game-sub').textContent=JUEGO.sub;$('#cap').textContent='Cronómetro';
+  const rt=$('#reglas-t');if(rt)rt.textContent=K.limitMin+':00';}
+const LISTA=[{n:1,t:'Último brindis en la villa del lago',d:'fácil',m:60},{n:2,t:'La noche de los fuegos',d:'fácil',m:60},{n:3,t:'Vendimia amarga',d:'media',m:90},{n:4,t:'Crimen a la medida',d:'media',m:90},{n:5,t:'Regreso al amanecer',d:'difícil',m:120},{n:6,t:'El silencio del payaso',d:'difícil',m:120}];
+const PEN=120000, HPEN=120000, RBONUS=120000, RFAIL=60000;
+const now=()=>Date.now();
+const NAV=[];let navBack=false;
+const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+/* ================= estado ================= */
+const LS='mm3_v1';
+const fresh=()=>({key:false,profile:'novato',duel:false,vol:.55,tick:true,tickVol:.5,c:null});
+const freshC=()=>({n:0,started:false,start:0,paused:false,pausedAt:0,pausedTotal:0,penalty:0,extra:0,p1:false,p2:false,solved:false,end:0,
+  errors:0,sent:0,hints:[false,false,false],riddles:{},rhelp:{},late:false,defeated:false,profile:'novato',duel:false});
+let S=fresh();try{const r=JSON.parse(localStorage.getItem(LS));if(r)S=Object.assign(fresh(),r);}catch(e){}
+S.c=S.c||freshC();setCaso(S.c.n||1);
+const C=()=>S.c;
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+window.addEventListener('storage',e=>{if(e.key===LS){try{S=JSON.parse(e.newValue)||S;}catch(_){}tick();route(true);}});
+function elapsed(){const c=C();if(!c.started)return 0;const end=c.end||(c.paused?c.pausedAt:now());return Math.max(0,end-c.start-c.pausedTotal)+(c.penalty||0);}
+/* Tiempo máximo = el del caso (Novato y Duelo). Solo Inspector: 20 % menos. En Duelo gana quien termina primero y acierta. */
+const REDUCCION=.8;
+const perfilDuro=()=>C().started?(C().profile==='inspector'&&!C().duel):(!S.duel&&S.profile==='inspector');
+const limite0=()=>Math.round(LIMIT0*(perfilDuro()?REDUCCION:1));
+const limit=()=>limite0()+(C().extra||0);
+const hard=()=>C().started&&(C().profile==='inspector'||C().duel);
+function penalize(ms,msg){const c=C();if(!c.started||c.end)return;c.penalty=(c.penalty||0)+ms;save();toast(msg);tick();}
+
+/* ================= audio ================= */
+const Music={el:null,on:false,duck:false,
+  vol(){return S.vol*(this.duck?.3:1);},
+  apply(){if(this.el)this.el.volume=Math.min(1,this.on?this.vol():0);Tick.apply();},
+  start(){this.on=true;if(!this.el){this.el=new Audio('audio/'+K.music);this.el.loop=true;}this.el.volume=Math.min(1,this.vol());this.el.play().catch(()=>{});Tick.start();this.apply();},
+  stop(){this.on=false;if(this.el)this.el.pause();this.apply();}};
+const Tick={el:null,start(){if(!this.el){this.el=new Audio('audio/tictac.mp3');this.el.loop=true;this.el.volume=0;}this.apply();},
+  lvl(){const c=C();return(S.tick!==false&&Music.on&&c.started&&!c.paused&&!c.end&&!c.defeated)?S.tickVol*(Music.duck?.25:1):0;},
+  apply(){if(!this.el)return;const v=Math.min(1,this.lvl());this.el.volume=v;if(v===0){if(!this.el.paused)this.el.pause();}else if(this.el.paused)this.el.play().catch(()=>{});}};
+const SFX={snd(n,v){try{const a=new Audio('audio/fx-'+n+'.mp3');a.volume=v;a.play().catch(()=>{});}catch(e){}},
+  ok(){this.snd('ok',.7)},bad(){this.snd('bad',.8)},unlock(){this.snd('unlock',.7)},stamp(){this.snd('stamp',.85)},win(){this.snd('win',.75)}};
+function Celebrar(){try{const a=new Audio('audio/aplausos.mp3');a.volume=.85;a.play().catch(()=>{});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';document.body.appendChild(cv);
+  const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#ff2d78','#00ffcc','#ffe04a','#fff','#8b6cff'];
+  const p=[...Array(160)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*5|0]}));const t0=performance.now();
+  (function f(t){x.clearRect(0,0,W,H);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.035;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore();});if(t-t0<6000)requestAnimationFrame(f);else cv.remove();})(t0);}catch(e){}}
+/* testimonios: audio del archivo; si falta, voz del teléfono */
+const Voice={a:null,id:null,sp:false,
+  stop(){try{speechSynthesis.cancel()}catch(e){}if(this.a){this.a.pause();this.a=null;}this.sp=false;Music.duck=false;Music.apply();document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'));this.id=null;},
+  play(id){this.stop();this.id=id;const d=K.decl[id];Music.duck=true;Music.apply();const box=$('.vbox');if(box)box.classList.add('playing');
+    const done=()=>{if(this.id===id)this.stop();};
+    const speak=()=>{if(!('speechSynthesis' in window)){done();return;}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));if(!vs.length){toast('Este teléfono no tiene voz en español. Lee la declaración en el ebook.');done();return;}
+      const u=new SpeechSynthesisUtterance(d.text);u.lang='es-419';u.voice=vs.find(v=>/es-(MX|US|419|AR|CO|CL)/i.test(v.lang))||vs[0];u.onend=done;u.onerror=done;this.sp=true;speechSynthesis.speak(u);};
+    const a=new Audio('audio/'+d.file);let fell=false;const fb=()=>{if(fell)return;fell=true;this.a=null;if(this.id===id)speak();};
+    a.addEventListener('error',fb);a.addEventListener('ended',done);a.play().then(()=>{this.a=a;}).catch(fb);},
+  pause(){if(this.a&&!this.a.paused){this.a.pause();const b=$('.vbox');if(b)b.classList.remove('playing');}else if(this.a){this.a.play();const b=$('.vbox');if(b)b.classList.add('playing');}}};
+
+/* ================= interfaz base ================= */
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600);}
+function tick(){
+  const t=$('#timer'),c=C();
+  if(!c.started){t.textContent=fmt(limite0());t.className='';}
+  else{const rem=limit()-elapsed();
+    if(rem<=0&&!c.end&&!c.late&&!c.defeated){c.late=true;SFX.bad();toast('¡Se acabó el tiempo!');
+      if(hard()){c.defeated=true;c.end=now();Voice.stop();Music.stop();}save();ui();route(true);return;}
+    t.textContent=rem>=0?fmt(rem):'+'+fmt(-rem);t.className=(rem<300000?'low':'')+(c.paused?' paused':'');}
+  Tick.apply();
+}
+function ui(){const c=C();
+  const pb=$('#b-pause');pb.textContent=c.paused?'▶':'⏸';pb.disabled=!(c.started&&!c.end&&!hard());
+  $('#b-restart').disabled=!(c.started&&!hard());
+  $('#b-back').disabled=NAV.length<=1;$('#b-home').disabled=!location.hash||location.hash==='#/'||location.hash==='#';
+  $('#pausa').classList.toggle('on',!!(c.started&&c.paused&&!c.end));
+  const cd=$('#cfg-duelo');cd.innerHTML=(c.duel&&c.started&&!c.end)?'<button class="btn" id="rival">Mi rival ya ganó</button>':'';
+  $('#tk').textContent=S.tick!==false?'Activado':'Desactivado';$('#tk').classList.toggle('on',S.tick!==false);
+}
+function pause(){const c=C();if(!c.started||c.end||hard())return;
+  if(c.paused){c.pausedTotal+=now()-c.pausedAt;c.paused=false;Music.on=true;Music.apply();}else{c.paused=true;c.pausedAt=now();Music.on=false;Music.apply();Voice.stop();}
+  save();ui();tick();}
+function doRestart(){Voice.stop();const k=S.key,p=C().profile,d=C().duel;S.c=freshC();S.c.profile=p;S.c.duel=d;S.key=k;save();Music.stop();$('#rsheet').classList.remove('open');ui();tick();go('#/c'+CUR);}
+
+/* ================= reglas de los QR ================= */
+/* Un QR solo abre lo suyo, y solo si ya se superó la etapa que exige. */
+const NEED={inicio:null,pistas:'inicio',p1:'inicio',p2:'p1',final:'p2'};
+const NMAP={e2:'p1',e3:'p2'};   /* los datos dicen «sobre 2/3»; la app lo traduce a «puerta 1/2 superada» */
+function habilitado(qr,arg){const c=C();let need;if(qr==='d'){if(!K.decl[arg])return false;need=K.decl[arg].need||'inicio';}else if(qr==='r'){const r=K.retos[arg-1];if(!r)return false;need=NMAP[r.need]||r.need||'inicio';}else need=NEED[qr];
+  if(need===null||need===undefined)return true;if(need==='inicio')return c.started;return !!c[need];}
+function go(h){if(location.hash===h)route();else location.hash=h;}
+const VOLVER='<div class="back">Ya puedes volver al ebook para avanzar con el caso.</div>';
+
+/* ================= pantallas ================= */
+const V={
+ home(){
+  const un=S.key;
+  const t1=`<div class="card ${un?'':'lock'}">${un?'':'<div class="bloq">BLOQUEADO</div>'}
+    <div class="ghead"><div class="gtxt"><h2>Muerte a Medianoche</h2><div class="muted small">Misterio para parejas y amigos · Temporada 1</div></div><img class="gimg" src="img/grupo-mm1.jpg" alt=""></div>
+    <p>6 casos para ver quién es el investigador más hábil</p>
+    ${un?'<a class="btn main" href="#/casos">ABRIR CASOS</a>'
+        :`<button class="btn gold" id="pedirclave">INGRESE CLAVE DE COMPRA</button>
+    <form id="f-key" autocomplete="off" hidden style="margin-top:6px"><input type="text" name="k" placeholder="TU CLAVE" aria-label="Clave de compra"><button class="btn main" type="submit">Desbloquear</button><div class="err" id="kmsg"></div></form>`}</div>`;
+  const t2=`<div class="card lock"><div class="bloq">NO DISPONIBLE EN ESTA PRUEBA</div>
+    <div class="ghead"><div class="gtxt"><h2>Trilogía Escape Room</h2><div class="muted small">Sólo los mejores escaparán</div></div><img class="gimg" src="img/grupo-trilogia.jpg" alt=""></div>
+    <p>3 aventuras con cartas, audio y cerradura final.</p></div>`;
+  return `<div class="panel"><div class="kick" style="margin-top:6px">Total Nova</div><h2 style="font-size:1.8rem">Elige tu juego</h2><p class="muted">Cada juego se abre con la clave de su compra. Ten a mano tu e-book, tu smartphone y a jugar!!</p>${t1}${t2}</div>`;},
+ casos(){
+  if(!S.key)return V.home();const c=C();
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const st=n=>c.n===n&&c.solved?'Resuelto':c.n===n&&c.started?'En curso':'Sin empezar';
+  return `<div class="panel"><div class="kick" style="margin-top:6px">Muerte a Medianoche · Temporada 1</div><h2 style="font-size:1.8rem">Elige un caso</h2><p class="muted">Cada caso tiene su propio cronómetro. Toca uno para ver cómo comenzar.</p>`+
+   LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">Caso ${it.n} · ${cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos`:'Próximamente en el Modelo 3'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
+    return ok?`<a class="card" href="#/c${it.n}">${head}</a>`:`<div class="card lock">${head}</div>`;}).join('')+`</div>`;},
+ idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Sigue las instrucciones del ebook. Usa el botón de QR cuando te lo pida.':'Usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
+ bloqueado(){SFX.bad();return `<div class="panel"><div class="kick">Código no habilitado</div><h2>QR no habilitado</h2><p>Debes cumplir las actividades previas.</p><div class="back">Vuelve al ebook y sigue las instrucciones desde donde quedaste.</div></div>`;},
+ inicio(){const c=C();
+  if(c.started)return `<div class="panel"><h2>${c.solved?'Caso resuelto':'Partida en curso'}</h2><p class="muted">La música y el cronómetro ya están en marcha.</p>${VOLVER}</div>`;
+  const sel=S.duel?'duelo':S.profile;const nota={novato:'Novato: tiempo máximo completo ('+fmt(LIMIT0)+'). Puedes pausar y reiniciar. Si se acaba el tiempo, igual puedes terminar (rango C).',inspector:'Inspector: sin pausa ni reinicio. Reducción del tiempo máximo en un 20% ('+fmt(Math.round(LIMIT0*REDUCCION))+' en vez de '+fmt(LIMIT0)+'). Al llegar a 00:00 el caso termina.',duelo:'Duelo: dos jugadores, un teléfono cada uno, el mismo caso e inicio simultáneo. Una sola acusación: si fallas, pierdes, aunque el otro jugador no hubiera terminado. Sin pausa ni reinicio.'}[sel];
+  return `<div class="panel"><h2>Perfil de juego</h2>
+   <form id="f-ini" autocomplete="off">
+    ${S.key?'<div class="ok">✓ Clave de compra aceptada</div>':'<div class="kick" style="color:var(--sand)">Clave de compra</div><input type="text" name="k" placeholder="TU CLAVE" aria-label="Clave de compra">'}
+    <div class="kick" style="margin-top:16px;color:var(--sand)">Modo o perfil</div>
+    <div class="seg">${['novato','inspector','duelo'].map(x=>`<button type="button" data-p="${x}" class="${sel===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+    <div class="small muted">${nota}</div>
+    <button class="btn main" type="submit" style="margin-top:18px">▶ Comenzar partida</button><div class="err" id="imsg"></div></form></div>`;},
+ d(id){const d=K.decl[id];return `<div class="panel"><div class="kick">Testimonio</div><div class="who">${d.who}</div><div class="meta">${d.role}</div>
+   <div class="vbox"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+   <div class="row3"><button class="btn gold" id="v-pause">⏯ Play / Pausa</button><button class="btn" id="v-re">↺ Reinicio</button></div>${VOLVER}</div>`;},
+ puerta(n){const c=C(),k=n==='p1'?'p1':'p2';
+  if(c[k])return `<div class="panel" style="text-align:center"><div class="stamp">CORRECTA</div><h2>Respuesta correcta</h2>${VOLVER}</div>`;
+  return `<div class="panel"><div class="kick">Respuesta</div><h2>Ingresa tu respuesta</h2>
+   <form id="f-gate" data-k="${k}" autocomplete="off"><input type="text" name="a" inputmode="${K.gates[k==='p1'?2:3].inm}" placeholder="${K.gates[k==='p1'?2:3].ph}" aria-label="Respuesta"><button class="btn main" type="submit">Responder</button><div class="err" id="gmsg"></div></form></div>`;},
+ pistas(){const c=C(),H=K.hints;
+  return `<div class="panel"><div class="kick">Pistas</div><h2>¿Atascados?</h2><p class="small muted">Cada pista resta 2:00. Van de la más suave a la más clara.</p>
+  ${H.map((h,i)=>{const open=c.hints[i],can=i===0||c.hints[i-1];return open?`<div class="card"><div class="kick">Pista ${i+1}</div><b>${h[0]}</b><p style="margin:.4em 0 0">${h[1]}</p></div>`
+    :`<button class="btn gold" data-hint="${i}" ${can?'':'disabled'}>Pincha aquí para pista ${i+1} (−2:00)</button>`;}).join('')}${VOLVER}</div>`;},
+ r(id){const r=K.retos[id-1],c=C(),st=c.riddles[id];
+  const cab=`<div class="kick">Reto opcional ${id}</div><h2>${r.t}</h2><p class="small muted">Un solo intento. Acierto: +2:00. Fallo: −1:00.</p>`;
+  if(st==='ok')return `<div class="panel" style="text-align:center">${cab}<div class="stamp">RESUELTO</div><p>¡Bien visto! Ganaste <b>2:00</b>. La respuesta era <b>${r.ans[0]}</b>.</p>${VOLVER}</div>`;
+  if(st==='fail')return `<div class="panel">${cab}<div class="card"><p>No era esa (−1:00). La respuesta era <b>${r.ans[0]}</b>.</p></div>${VOLVER}</div>`;
+  return `<div class="panel">${cab}<h2 style="font-size:1.2rem">Ingresa tu respuesta</h2>${c.rhelp[id]?`<div class="card"><div class="kick">Ayuda</div>${r.help}</div>`:''}
+   <form id="f-reto" data-id="${id}" autocomplete="off"><input type="text" name="a" inputmode="${r.inm}" placeholder="${r.ph}" aria-label="Respuesta"><button class="btn main" type="submit">Responder (un solo intento)</button></form>
+   ${c.rhelp[id]?'':`<button class="btn gold" data-rhelp="${id}">Pedir ayuda (−2:00)</button>`}</div>`;},
+ final(){const c=C();if(c.defeated)return V.derrota();if(c.solved)return V.resultado();
+  const A=K.acusar,grp=k=>`<fieldset><legend>${A[k].t}</legend>${A[k].opts.map((x,i)=>`<label class="opt"><input type="radio" name="${k}" value="${i}" required><span>${x}</span></label>`).join('')}</fieldset>`;
+  return `<div class="panel"><div class="kick">Desafío final</div><h2>¿Ya tienes la respuesta del caso?</h2>
+   <p>${c.duel?'<b>Duelo: una sola oportunidad.</b> Si aciertas las tres, ganas. Si fallas, pierdes.':'Solo si estás seguro. Si te equivocas, pierdes 2:00.'}</p>
+   <form id="f-acc" class="card">${grp('c')}${grp('m')}${grp('t')}<button class="btn main" type="submit">Presentar acusación</button><div class="err" id="amsg"></div></form></div>`;},
+ derrota(){const c=C();const why=c.duelLost?'Tu acusación no fue perfecta.':c.rivalWon?'Tu rival ya acusó bien.':'Se acabó el tiempo.';
+  return `<div class="panel" style="text-align:center"><div class="stamp">${c.duel?'DUELO PERDIDO':'TIEMPO AGOTADO'}</div><h2>${c.duel?'Has perdido el duelo':'Caso no resuelto'}</h2><p>${why} Pueden intentarlo de nuevo desde cero.</p><button class="btn main" id="retry">↺ Intentar de nuevo</button></div>`;},
+ resultado(){const c=C(),hints=c.hints.filter(Boolean).length;
+  const pts=100-hints*15-Math.min(c.errors,10)*3-c.sent*8;let rank=c.late?'C':(pts>=88?'S':pts>=70?'A':pts>=50?'B':'C');
+  const cap={S:'Sin una sombra de duda',A:'Un trabajo limpio',B:'Resuelto con esfuerzo',C:c.late?'Resuelto fuera de tiempo':'Resuelto, por los pelos'}[rank];
+  return `${c.duel?'<div class="card" style="text-align:center"><div class="kick">Modo duelo</div><h2>🏆 ¡Ganaste el duelo!</h2></div>':''}
+   <div class="panel" style="text-align:center"><div class="stamp">CASO RESUELTO</div><h2>Respuesta correcta. Has ganado este juego.</h2></div>
+   <div class="panel"><div class="card" style="text-align:center"><div class="rank">${rank}</div><div class="muted">${cap}</div></div>
+   <div class="stats"><div><b>${fmt(elapsed())}</b><span>Tiempo usado</span></div><div><b>${hints}/3</b><span>Pistas</span></div><div><b>${c.errors+c.sent}</b><span>Errores</span></div></div>
+   <div class="card paper" style="margin-top:14px"><b>La solución</b>${K.solucion}</div>
+   <div class="card" style="text-align:center"><div class="kick">Palabra del búho</div><div class="word">${K.palabra}</div><p class="small muted">Es la palabra n.º ${K.n} del código del Final.</p></div>${VOLVER}</div>`;}
+};
+
+/* ================= ruteo ================= */
+function route(soft){
+  const h=location.hash||'#/';
+  if(Route._in&&!enJuego(h)&&enCurso()&&!Route.ok){Route.pend=h;$('#xsheet').classList.add('open');if(Route.last&&location.hash!==Route.last){navBack=true;location.hash=Route.last;}return;}
+  Route.ok=false;Voice.stop();Route.last=h;if(navBack)navBack=false;else if(NAV[NAV.length-1]!==h)NAV.push(h);
+  const m=/^#\/c(\d+)(?:\/([a-z0-9]+)(?:\/([a-z0-9]+))?)?$/i.exec(h);const v=$('#view');
+  $('#main').scrollTop=0;
+  /* modo lista: home y listado de casos (como el Modelo 2); modo juego: cronómetro + imagen + contenido */
+  const lista=!enJuego(h);const dentro=!lista;
+  if(Route._in&&!dentro)leave();Route._in=dentro;if(dentro)enter();
+  document.body.classList.toggle('modo-lista',lista);
+  if(lista){const ruta=h.replace(/^#\/?/,'');hudLista(ruta);v.innerHTML=ruta==='casos'?V.casos():V.home();ui();return;}
+  const nCaso=m?+m[1]:0;
+  if(!CASOS[nCaso]){go('#/casos');return;}
+  if(C().started&&C().n!==nCaso){v.innerHTML=V.bloqueado();ui();return;}   /* hay otra partida en curso */
+  setCaso(nCaso);tick();
+  if(!m[2]){v.innerHTML=V.inicio();bindIni();ui();return;}
+  const qr=m[2].toLowerCase(),arg=(m[3]||'').toLowerCase();
+  if(qr==='comenzar'||qr==='inicio'){v.innerHTML=V.inicio();bindIni();ui();return;}
+  const known=qr==='pistas'||qr==='p1'||qr==='p2'||qr==='final'||(qr==='d'&&K.decl[arg])||(qr==='r'&&K.retos[+arg-1]);
+  if(!known){v.innerHTML=V.inicio();bindIni();ui();return;}
+  if(!habilitado(qr,arg)){v.innerHTML=V.bloqueado();ui();return;}
+  if(C().defeated&&qr!=='final'){v.innerHTML=V.derrota();ui();return;}
+  v.innerHTML=qr==='d'?V.d(arg):qr==='p1'||qr==='p2'?V.puerta(qr):qr==='pistas'?V.pistas():qr==='r'?V.r(+arg):V.final();
+  if(qr==='d'&&!soft&&C().started&&!C().paused)setTimeout(()=>Voice.play(arg),150);
+  ui();
+}
+const Route={_in:false,ok:false,pend:null,last:null};
+const enCurso=()=>{const c=C();return c.started&&!c.end;};
+function salir(h){if(enCurso()&&!enJuego(h)){Route.pend=h;$('#xsheet').classList.add('open');}else go(h);}
+/* al salir del caso se pausa el reloj (si el perfil lo permite) y al volver se reanuda */
+function leave(){const c=C();Voice.stop();Music.stop();if(c.started){const k=S.key,p=c.profile,d=c.duel;S.c=freshC();S.c.profile=p;S.c.duel=d;S.key=k;save();}$('#xsheet').classList.remove('open');}
+function enter(){const c=C();if(c.started&&c.paused&&c.autoPause&&!c.end){c.autoPause=false;c.pausedTotal+=now()-c.pausedAt;c.paused=false;Music.on=true;Music.apply();save();}}
+const QRSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>';
+function hudLista(ruta){const sc=`<button class="ibtn on scan" data-scan aria-label="Escanear código QR">${QRSVG}<span>SCAN</span></button>`;
+  $('#hhud-in').innerHTML=ruta==='casos'
+   ?`<button class="ibtn" data-hback aria-label="Volver atrás">←</button><a class="ibtn" href="#/" aria-label="Inicio" style="text-decoration:none;color:inherit">⌂</a><div class="name">Total Nova · Juegos</div>${sc}`
+   :`<span class="brand-logo"><img src="img/logo-total-nova.png" alt="Total Nova"></span><div class="name brand"><b>TOTAL NOVA</b><span>JUEGOS INTERACTIVOS</span></div>${sc}`;}
+function bindIni(){const f=$('#f-ini');if(!f)return;
+  f.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;S.duel=p==='duelo';S.profile=p==='novato'?'novato':'inspector';save();tick();const k=f.k?f.k.value:'';$('#view').innerHTML=V.inicio();bindIni();if(k&&$('#f-ini').k)$('#f-ini').k.value=k;});
+  f.onsubmit=e=>{e.preventDefault();
+    if(!S.key){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#imsg').textContent='Esa clave no es válida. Revisa la clave de tu correo de compra.';return;}S.key=true;}
+    const c=C();c.n=CUR;c.started=true;c.start=now();c.pausedTotal=0;c.profile=S.duel?'inspector':S.profile;c.duel=!!S.duel;save();
+    Music.start();SFX.unlock();ui();tick();route(true);};}
+
+/* ================= eventos ================= */
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='f-ini')return;e.preventDefault();const c=C();
+  if(f.id==='f-key'){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#kmsg').textContent='Esa clave no es válida. Revisa la clave de tu correo de compra.';return;}S.key=true;save();SFX.ok();toast('¡Clave válida! Elige un caso');go('#/casos');return;}
+  if(f.id==='f-gate'){const k=f.dataset.k,g=K.gates[k==='p1'?2:3],v=norm(f.a.value);if(!v)return;
+    if(g.ans.includes(v)){c[k]=true;save();SFX.win();toast('¡Correcto!');route(true);}
+    else{c.errors++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#gmsg').textContent='Respuesta incorrecta (−2:00). Puedes reintentarlo, volver a revisar los antecedentes o buscar pistas.';f.a.value='';}}
+  if(f.id==='f-reto'){const id=+f.dataset.id,r=K.retos[id-1],v=norm(f.a.value);if(!v||c.riddles[id]||c.end)return;
+    if(r.ans.includes(v)){c.riddles[id]='ok';c.penalty-=RBONUS;save();SFX.win();toast('¡Acertaste! +2:00');}else{c.riddles[id]='fail';c.penalty+=RFAIL;save();SFX.bad();toast('No era: −1:00');}route(true);tick();}
+  if(f.id==='f-acc'){
+    if(c.duel&&f.dataset.armed!=='1'){f.dataset.armed='1';const b=f.querySelector('button');b.textContent='¿Confirmas? Es tu única oportunidad';setTimeout(()=>{if(f.isConnected){f.dataset.armed='0';b.textContent='Presentar acusación';}},4000);return;}
+    const fd=new FormData(f),A=K.acusar,ok=(+fd.get('c')===A.c.ok)+(+fd.get('m')===A.m.ok)+(+fd.get('t')===A.t.ok);
+    if(ok===3){c.solved=true;c.end=now();save();SFX.stamp();setTimeout(()=>SFX.ok(),300);Music.duck=false;route(true);tick();Celebrar();}
+    else if(c.duel){c.duelLost=true;c.defeated=true;c.end=now();c.sent++;save();SFX.bad();Music.stop();route(true);tick();}
+    else{c.sent++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#amsg').textContent='Acertaste '+ok+' de 3 (−2:00). Puedes reintentarlo o volver a revisar los antecedentes o buscar pistas.';}}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const c=C();
+  if(t.id==='b-pause'||t.id==='b-resume')pause();
+  else if(t.id==='b-back'){if(NAV.length>1){const dest=NAV[NAV.length-2];if(enCurso()&&!enJuego(dest)){salir(dest);}else{NAV.pop();navBack=true;go(dest);}}}
+  else if(t.id==='x-no'){Route.pend=null;$('#xsheet').classList.remove('open');}
+  else if(t.id==='x-si'){const d=Route.pend||'#/';Route.pend=null;Route.ok=true;NAV.length=0;$('#xsheet').classList.remove('open');go(d);}
+  else if(t.id==='b-home'){salir('#/');}
+  else if(t.id==='b-restart'){if(c.started&&!hard())$('#rsheet').classList.add('open');}
+  else if(t.id==='r-no')$('#rsheet').classList.remove('open');
+  else if(t.id==='r-si'||t.id==='retry')doRestart();
+  else if(t.id==='b-cfg'){$('#vol').value=Math.round(S.vol*100);$('#tvol').value=Math.round(S.tickVol*100);$('#cfg').classList.add('open');}
+  else if(t.id==='cfg-x')$('#cfg').classList.remove('open');
+  else if(t.id==='tk'){S.tick=S.tick===false;save();ui();Tick.apply();}
+  else if(t.id==='rival'){if(t.dataset.a!=='1'){t.dataset.a='1';t.textContent='¿Tu rival ya acusó bien? Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.a='0';t.textContent='Mi rival ya ganó';}},4000);}else{c.rivalWon=true;c.defeated=true;c.end=now();save();SFX.bad();Music.stop();$('#cfg').classList.remove('open');route(true);tick();}}
+  else if(t.id==='b-scan'||t.dataset.scan!==undefined)Scan.open();
+  else if(t.dataset.hback!==undefined){if(NAV.length>1){NAV.pop();navBack=true;go(NAV[NAV.length-1]);}else go('#/');}
+  else if(t.id==='pedirclave'){const f=$('#f-key');if(f){f.hidden=!f.hidden;if(!f.hidden)f.k.focus();}}
+  else if(t.id==='scan-x')Scan.close();
+  else if(t.id==='v-pause'){const id=(/\/d\/(\w+)/.exec(location.hash)||[])[1];if(!id||c.paused)return;if(Voice.a||Voice.sp)Voice.pause();else Voice.play(id);}
+  else if(t.id==='v-re'){const id=(/\/d\/(\w+)/.exec(location.hash)||[])[1];if(id)Voice.play(id);}
+  else if(t.dataset.hint!==undefined){const i=+t.dataset.hint;if(!c.hints[i]){c.hints[i]=true;save();SFX.unlock();penalize(HPEN,'Pista: −2:00');route(true);}}
+  else if(t.dataset.rhelp!==undefined){const id=+t.dataset.rhelp;if(!c.rhelp[id]){c.rhelp[id]=true;save();SFX.unlock();penalize(HPEN,'Ayuda: −2:00');route(true);}}
+});
+$('#vol').addEventListener('input',e=>{S.vol=e.target.value/100;save();Music.apply();});
+$('#tvol').addEventListener('input',e=>{S.tickVol=e.target.value/100;save();Tick.apply();});
+$('#cfg').addEventListener('click',e=>{if(e.target.id==='cfg')e.target.classList.remove('open');});
+$('#rsheet').addEventListener('click',e=>{if(e.target.id==='rsheet')e.target.classList.remove('open');});
+$('#scan').addEventListener('click',e=>{if(e.target.id==='scan')Scan.close();});
+window.addEventListener('hashchange',()=>route());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+/* al abrir desde la cámara del teléfono, la música necesita un toque para volver a sonar */
+document.addEventListener('pointerdown',()=>{const c=C();if(c.started&&!c.paused&&!c.end&&!c.defeated&&!Music.on)Music.start();},{once:false});
+
+/* ================= lector QR integrado (cámara o foto) ================= */
+const Scan={stream:null,raf:0,det:null,busy:false,
+ async open(){$('#scan').classList.add('open');$('#scanv').style.display='';$('#scanmsg').textContent='Apunta la cámara al código QR del ebook.';
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scanv').style.display='none';$('#scanmsg').textContent='Toma una foto del código QR (acércate hasta que llene buena parte de la foto).';$('#scanfile').click();return;}
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('#scanv');v.srcObject=this.stream;await v.play();this.loop();}
+  catch(e){$('#scanv').style.display='none';$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Toca «ESCANEA CÓDIGO QR» y apunta al QR.';}},
+ close(){cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}$('#scanv').srcObject=null;$('#scan').classList.remove('open');},
+ lib(){if(window.jsQR)return Promise.resolve(true);return new Promise(r=>{const s=document.createElement('script');s.src='vendor/jsQR.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s);});},
+ async decode(cv){if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(cv);if(r.length)return r[0].rawValue;}catch(e){}}
+  if(await this.lib()){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);const q=jsQR(d.data,cv.width,cv.height);if(q)return q.data;}return null;},
+ loop(){const v=$('#scanv'),cv=document.createElement('canvas');const step=async()=>{if(!this.stream)return;
+   if(v.readyState>=2&&!this.busy){this.busy=true;cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);const t=await this.decode(cv);this.busy=false;if(t&&this.handle(t))return;}
+   this.raf=requestAnimationFrame(()=>setTimeout(step,150));};step();},
+ handle(text){let h='';try{h=new URL(text,location.href).hash;}catch(e){}
+  const mm=/^#\/c(\d+)(\/|$)/.exec(h);
+  if(mm&&CASOS[+mm[1]]){const c=C();if(c.started&&c.n!==+mm[1]){$('#scanmsg').textContent='Ese código es de otro caso. Ahora estás jugando el Caso '+c.n+'.';SFX.bad();return false;}this.close();toast('Código leído');go(h);return true;}
+  $('#scanmsg').textContent='Ese código no es de este juego. Prueba con otro.';SFX.bad();return false;},
+ async decodeMulti(img){const W=img.width,H=img.height,M=Math.max(W,H);
+  const crop=async(sx,sy,sw,sh,maxSide)=>{const k=Math.min(1,maxSide/Math.max(sw,sh));const cw=Math.round(sw*k),ch=Math.round(sh*k);if(cw<120||ch<120)return null;
+   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const x=cv.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
+   let t=await this.decode(cv);if(t)return t;
+   /* más contraste: ayuda con reflejos de pantalla */
+   x.filter='grayscale(1) contrast(1.8)';x.drawImage(cv,0,0);x.filter='none';return await this.decode(cv);};
+  /* 1) imagen completa a varios tamaños */
+  for(const m of [1600,1100,800,560]){const t=await crop(0,0,W,H,m);if(t)return t;await new Promise(r=>setTimeout(r,0));}
+  /* 2) recortes que se solapan (QR pequeño dentro de una foto grande) */
+  for(const f of [.6,.4]){const tw=Math.round(W*f),th=Math.round(H*f),stx=Math.max(1,Math.round((W-tw)/2)),sty=Math.max(1,Math.round((H-th)/2));
+   for(let y=0;y<=H-th+1;y+=sty)for(let x=0;x<=W-tw+1;x+=stx){const t=await crop(x,y,Math.min(tw,W-x),Math.min(th,H-y),1000);if(t)return t;await new Promise(r=>setTimeout(r,0));}}
+  return null;},
+ async fromFile(f){if(!f)return;$('#scanmsg').textContent='Leyendo el código…';let img;try{img=await createImageBitmap(f);}catch(e){$('#scanmsg').textContent='No pude abrir la foto. Prueba de nuevo.';return;}
+  const t=await this.decodeMulti(img);if(!t){$('#scanmsg').textContent='No pude leer el código. Acércate hasta que el QR llene buena parte de la foto, con buena luz y sin reflejos, y prueba de nuevo.';return;}this.handle(t);}};
+$('#scanfile').addEventListener('change',e=>{Scan.fromFile(e.target.files[0]);e.target.value='';});
+
+/* ================= arranque ================= */
+try{const k=new URLSearchParams(location.search).get('clave');if(k&&KEYS[h53(norm(k))]){S.key=true;save();}if(k)history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+Music.on=false;ui();tick();route();
+setInterval(tick,500);
+</script>
+</body>
+</html>
