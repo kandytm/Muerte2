@@ -415,6 +415,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
    if(v.readyState>=2&&!this.busy){this.busy=true;cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);const t=await this.decode(cv);this.busy=false;if(t&&this.handle(t))return;}
    this.raf=requestAnimationFrame(()=>setTimeout(step,150));};step();},
  handle(text){let h='';try{h=new URL(text,location.href).hash;}catch(e){}
+  if(/^#\/casos$/.test(h)){this.close();toast('Código leído');go(h);return true;}
   const mm=/^#\/c(\d+)(\/|$)/.exec(h);
   if(mm&&CASOS[+mm[1]]){const c=C();if(c.started&&c.n!==+mm[1]){$('#scanmsg').textContent='Ese código es de otro caso. Ahora estás jugando el Caso '+c.n+'.';SFX.bad();return false;}this.close();toast('Código leído');go(h);return true;}
   $('#scanmsg').textContent='Ese código no es de este juego. Prueba con otro.';SFX.bad();return false;},
