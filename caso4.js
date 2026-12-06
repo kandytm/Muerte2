@@ -45,7 +45,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántos minutos pasaron entre que Victoria salió del camarín y que empezó a faltarle el aire?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -55,7 +55,7 @@
   },
   "3": {
    "q": "¿Cuántos minutos pasaron entre la apertura del camarín con la llave de servicio y la entrada de Victoria a retocarse?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -67,7 +67,7 @@
  "hints": [
   [
    "Dónde mirar",
-   "Solo dos personas compartían la llave de servicio del camarín. Revisen quién pudo abrirlo a las 23:20 y qué hay en cada mochila."
+   "Solo dos personas compartían la llave de servicio del camarín. Conviene revisar quién pudo abrirlo a las 23:20 y qué hay en cada mochila."
   ],
   [
    "Qué contradicción buscar",
@@ -119,7 +119,7 @@
    "ans": [
     "144"
    ],
-   "help": "Primero calculen cuántos cambios hay en total y luego multipliquen por 4 minutos.",
+   "help": "Primero se calcula cuántos cambios hay en total y luego se multiplica por 4 minutos.",
    "ph": "000",
    "inm": "numeric",
    "need": null
@@ -130,7 +130,7 @@
    "ans": [
     "PASARELA"
    ],
-   "help": "Para descifrar, retrocedan 1 letra cada vez: la Q vuelve a ser P.",
+   "help": "Para descifrar, se retrocede 1 letra cada vez: la Q vuelve a ser P.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
@@ -141,7 +141,7 @@
    "ans": [
     "29"
    ],
-   "help": "Calculen cuánto cuestan en total las 2 barritas y los 3 jugos, y réstenlo de 50.",
+   "help": "Se calcula cuánto cuestan en total las 2 barritas y los 3 jugos, y se resta de 50.",
    "ph": "00",
    "inm": "numeric",
    "need": "e2"

@@ -52,7 +52,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántas radios portátiles tiene la flota Encina?",
-   "help": "Escriban solo el número.",
+   "help": "Se escribe solo el número.",
    "ph": "NÚMERO",
    "inm": "numeric",
    "ans": [
@@ -62,7 +62,7 @@
   },
   "3": {
    "q": "¿Cuántos minutos pasaron entre el primer registro de la radio del puerto y el mensaje de las 00:20?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -78,11 +78,11 @@
   ],
   [
    "Qué contradicción buscar",
-   "Abril oyó música de fondo en el mensaje de las 00:20. Comparen con el programa de la fiesta y con el identificador del transmisor."
+   "Abril oyó música de fondo en el mensaje de las 00:20. Conviene comparar con el programa de la fiesta y con el identificador del transmisor."
   ],
   [
    "Casi la respuesta",
-   "El mensaje salió de la portátil P-3 y la frase ya estaba grabada de una semana antes. Busquen quién tiene la P-3 y quién apareció mojado en la fiesta."
+   "El mensaje salió de la portátil P-3 y la frase ya estaba grabada de una semana antes. Conviene buscar quién tiene la P-3 y quién apareció mojado en la fiesta."
   ]
  ],
  "acusar": {
@@ -137,7 +137,7 @@
    "ans": [
     "AMANECER"
    ],
-   "help": "Para descifrar, retrocedan 5 letras cada vez: la F vuelve a ser A.",
+   "help": "Para descifrar, se retroceden 5 letras cada vez: la F vuelve a ser A.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
@@ -148,7 +148,7 @@
    "ans": [
     "17"
    ],
-   "help": "Primero cuenten todos los remos y después resten los rotos.",
+   "help": "Primero se cuentan todos los remos y después se restan los rotos.",
    "ph": "00",
    "inm": "numeric",
    "need": "e2"

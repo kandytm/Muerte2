@@ -45,7 +45,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántos minutos pasan entre la ronda de cierre del capataz y la entrada de Gerardo a la sala?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -55,7 +55,7 @@
   },
   "3": {
    "q": "¿Cuántos minutos estuvieron apagados los extractores antes de que Gerardo entrara a la sala?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -119,7 +119,7 @@
    "ans": [
     "6400"
    ],
-   "help": "Primero calculen cuántos litros hay en total y después divídanlos por 0,75.",
+   "help": "Primero se calcula cuántos litros hay en total y después se divide por 0,75.",
    "ph": "0000",
    "inm": "numeric",
    "need": null
@@ -130,7 +130,7 @@
    "ans": [
     "VENDIMIA"
    ],
-   "help": "Para descifrar, retrocedan 4 letras cada vez: la Z vuelve a ser V.",
+   "help": "Para descifrar, se retroceden 4 letras cada vez: la Z vuelve a ser V.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
@@ -141,7 +141,7 @@
    "ans": [
     "800"
    ],
-   "help": "Multipliquen los 40 años por las 20 noches de cada año.",
+   "help": "Se multiplican los 40 años por las 20 noches de cada año.",
    "ph": "0",
    "inm": "numeric",
    "need": "e2"

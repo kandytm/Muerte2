@@ -52,7 +52,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántos minutos estuvo sola la bandeja de las copas en el salón?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -62,7 +62,7 @@
   },
   "3": {
    "q": "¿Cuántos minutos más duró la llamada de Clara que la llamada del teléfono fijo de la biblioteca?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -74,11 +74,11 @@
  "hints": [
   [
    "Dónde mirar",
-   "Comparen las declaraciones con el plano. ¿Desde dónde se llega al vestíbulo? ¿Y desde dónde a la cocina?"
+   "Conviene comparar las declaraciones con el plano. ¿Desde dónde se llega al vestíbulo? ¿Y desde dónde a la cocina?"
   ],
   [
    "Qué contradicción buscar",
-   "Ernesto dice que estuvo en la terraza de 23:50 a 00:00. Julián dice que estuvo con él en la biblioteca y que salió a las 23:53 \"a buscar el encendedor\". Miren la foto de las 23:40: ¿dónde tenía Ernesto su encendedor?"
+   "Ernesto dice que estuvo en la terraza de 23:50 a 00:00. Julián dice que estuvo con él en la biblioteca y que salió a las 23:53 \"a buscar el encendedor\". Conviene mirar la foto de las 23:40: ¿dónde tenía Ernesto su encendedor?"
   ],
   [
    "Casi la respuesta",
@@ -123,7 +123,7 @@
  "retos": [
   {
    "t": "El reloj del salón",
-   "q": "En el salón de los espejos hay un reloj de pared que se atrasa 10 minutos cada hora. Lo pusieron en hora a las 22:00, cuando empezó la cena. Cuando llegó el brindis, a las 00:00 en punto, ¿qué hora marcaba ese reloj? Escriban cuatro números, sin dos puntos.",
+   "q": "En el salón de los espejos hay un reloj de pared que se atrasa 10 minutos cada hora. Lo pusieron en hora a las 22:00, cuando empezó la cena. Cuando llegó el brindis, a las 00:00 en punto, ¿qué hora marcaba ese reloj? Se escriben cuatro números, sin dos puntos.",
    "ans": [
     "2340"
    ],
@@ -138,7 +138,7 @@
    "ans": [
     "BRINDIS"
    ],
-   "help": "Para descifrar, retrocedan 3 letras cada vez: la E vuelve a ser B.",
+   "help": "Para descifrar, se retroceden 3 letras cada vez: la E vuelve a ser B.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
@@ -149,7 +149,7 @@
    "ans": [
     "72"
    ],
-   "help": "Primero calculen cuántas hojas le quedan a cada planta; después multipliquen por las 12 plantas.",
+   "help": "Primero se calcula cuántas hojas le quedan a cada planta; después se multiplica por las 12 plantas.",
    "ph": "0",
    "inm": "numeric",
    "need": "e2"

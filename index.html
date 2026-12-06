@@ -119,16 +119,16 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}
 <section id="game" aria-label="Juego"><img id="game-img" alt=""><div class="veil"></div><div class="nm"><div class="sub" id="game-sub"></div><h1 id="game-name"></h1></div></section>
 <main id="main"><div id="view"></div><div id="pausa"><b>PAUSA</b><div class="muted">El reloj y la música están detenidos.</div><button class="btn gold" id="b-resume" style="max-width:320px">▶ Continuar</button></div></main>
 
-<div id="scan" class="sheet"><div class="in"><h3>Escanear un código</h3><video id="scanv" playsinline muted></video><div class="small muted" id="scandiag" style="font-family:monospace;font-size:.7rem;margin-top:4px"></div><div class="small muted" id="scanmsg">Apunta la cámara al código QR del ebook.</div>
+<div id="scan" class="sheet"><div class="in"><h3>Escanear un código</h3><video id="scanv" playsinline muted></video><div class="small muted" id="scandiag" style="font-family:monospace;font-size:.7rem;margin-top:4px"></div><div class="small muted" id="scanmsg">Se apunta la cámara al código QR del ebook.</div>
   <label class="btn gold" style="cursor:pointer">📷 ESCANEA CÓDIGO QR<input id="scanfile" type="file" accept="image/*" capture="environment" hidden></label><button class="btn" id="scan-x">Cerrar</button></div></div>
-<div id="xsheet" class="sheet"><div class="in"><h3>Confirma salir</h3><div class="small muted">Ya no podrá retomar el juego en curso. El cronómetro y la música se detienen y la partida se pierde: habrá que empezar de nuevo.</div>
+<div id="xsheet" class="sheet"><div class="in"><h3>Confirma salir</h3><div class="small muted">No se podrá retomar el juego en curso. El cronómetro y la música se detienen y la partida se pierde: habrá que empezar de nuevo.</div>
   <button class="btn" id="x-no">Seguir jugando</button><button class="btn gold" id="x-si">Sí, salir</button></div></div>
 <div id="rsheet" class="sheet"><div class="in"><h3>¿Reiniciar la partida?</h3><div class="small muted">Se borran el tiempo, las pistas y el progreso. El cronómetro vuelve a empezar y habrá que escanear de nuevo el código de inicio.</div>
   <button class="btn" id="r-no">Cancelar</button><button class="btn gold" id="r-si">Sí, reiniciar</button></div></div>
 <div id="cfg" class="sheet"><div class="in"><h3>Configuración</h3>
   <div class="kick">Volumen de la música</div><input id="vol" type="range" min="0" max="100" value="55">
   <div class="kick" style="margin-top:12px">Tic-tac del reloj</div><div class="seg"><button id="tk">Activado</button></div><input id="tvol" type="range" min="0" max="100" value="50" aria-label="Volumen del tic-tac">
-  <div class="kick" style="margin-top:12px">Reglas de tiempo</div><div class="small muted">Cuenta regresiva del tiempo máximo del caso (<b id="reglas-t">60:00</b>); en Inspector, 20% menos. Cada error resta 2:00 y cada pista, 2:00. Retos opcionales: +2:00 si aciertas, −1:00 si fallas. <b>Novato</b>: se puede pausar y reiniciar; si se acaba el tiempo igual puedes terminar, con rango C. <b>Inspector</b>: sin pausa ni reinicio; al llegar a 00:00 el caso termina. <b>Duelo</b>: como Inspector, con una sola acusación.</div>
+  <div class="kick" style="margin-top:12px">Reglas de tiempo</div><div class="small muted">Cuenta regresiva del tiempo máximo del caso (<b id="reglas-t">60:00</b>); en Inspector, 20% menos. Cada error resta 2:00 y cada pista, 2:00. Retos opcionales: +2:00 si se acierta, −1:00 si se falla. <b>Novato</b>: se puede pausar y reiniciar; si se acaba el tiempo igual se puede terminar, con rango C. <b>Inspector</b>: sin pausa ni reinicio; al llegar a 00:00 el caso termina. <b>Duelo</b>: como Inspector, con una sola acusación.</div>
   <div id="cfg-duelo"></div>
   <button class="btn gold" id="cfg-x">Cerrar</button></div></div>
 
@@ -139,6 +139,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}
 <script src="caso4.js?v=3"></script>
 <script src="caso5.js?v=3"></script>
 <script src="caso6.js?v=3"></script>
+<script src="caso7.js?v=3"></script>
 <script>
 /* ================= utilidades ================= */
 const $=s=>document.querySelector(s);
@@ -147,15 +148,15 @@ function h53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c
 const KEYS={};if(window.MODO_PRUEBA)KEYS[h53('MEDIANOCHE')]=1;(window.CLAVES_VENTA&&window.CLAVES_VENTA.mm1||[]).forEach(h=>KEYS[h]=1);
 /* Banda fija: imagen referencial + nombre del juego. Cada juego define la suya; la banda no cambia durante la partida. */
 /* Banda fija: imagen referencial + nombre del juego. Cada caso define la suya; la banda no cambia durante la partida. */
-const FOCOS={1:'65%',2:'55%',3:'50%',4:'50%',5:'50%',6:'50%'};   /* qué franja vertical de la imagen se ve en la banda */
+const FOCOS={1:'65%',2:'55%',3:'50%',4:'50%',5:'50%',6:'50%',7:'50%'};   /* qué franja vertical de la imagen se ve en la banda */
 let K=null,CUR=0,LIMIT0=0,JUEGO=null;
 const enJuego=h=>/^#\/c\d+(\/|$)/.test(h);
 function setCaso(n){if(!CASOS[n]||CUR===n)return;CUR=n;K=CASOS[n];LIMIT0=K.limitMin*60000;
-  JUEGO={nombre:K.titulo,sub:'Caso '+K.n,img:'img/c'+n+'.jpg',tituloEnImagen:false,foco:FOCOS[n]||'50%'};
+  JUEGO={nombre:K.titulo,sub:K.final?'El Final':'Caso '+K.n,img:'img/c'+n+'.jpg',tituloEnImagen:false,foco:FOCOS[n]||'50%'};
   const g=$('#game');$('#game-img').src=JUEGO.img;$('#game-img').alt=JUEGO.nombre;g.style.setProperty('--foco',JUEGO.foco);g.classList.toggle('titulado',!!JUEGO.tituloEnImagen);
   $('#game-name').textContent=JUEGO.nombre;$('#game-sub').textContent=JUEGO.sub;$('#cap').textContent='Cronómetro';
   const rt=$('#reglas-t');if(rt)rt.textContent=K.limitMin+':00';}
-const LISTA=[{n:1,t:'Último brindis en la villa del lago',d:'fácil',m:60},{n:2,t:'La noche de los fuegos',d:'fácil',m:60},{n:3,t:'Vendimia amarga',d:'media',m:90},{n:4,t:'Crimen a la medida',d:'media',m:90},{n:5,t:'Regreso al amanecer',d:'difícil',m:120},{n:6,t:'El silencio del payaso',d:'difícil',m:120}];
+const LISTA=[{n:1,t:'Último brindis en la villa del lago',d:'fácil',m:60},{n:2,t:'La noche de los fuegos',d:'fácil',m:60},{n:3,t:'Vendimia amarga',d:'media',m:90},{n:4,t:'Crimen a la medida',d:'media',m:90},{n:5,t:'Regreso al amanecer',d:'difícil',m:120},{n:6,t:'El silencio del payaso',d:'difícil',m:120},{n:7,t:'La firma del búho',d:'final',m:120}];
 const PEN=120000, HPEN=120000, RBONUS=120000, RFAIL=60000;
 const now=()=>Date.now();
 const NAV=[];let navBack=false;
@@ -191,17 +192,17 @@ const Tick={el:null,start(){if(!this.el){this.el=new Audio('audio/tictac.mp3');t
   apply(){if(!this.el)return;const v=Math.min(1,this.lvl());this.el.volume=v;if(v===0){if(!this.el.paused)this.el.pause();}else if(this.el.paused)this.el.play().catch(()=>{});}};
 const SFX={snd(n,v){try{const a=new Audio('audio/fx-'+n+'.mp3');a.volume=v;a.play().catch(()=>{});}catch(e){}},
   ok(){this.snd('ok',.7)},bad(){this.snd('bad',.8)},unlock(){this.snd('unlock',.7)},stamp(){this.snd('stamp',.85)},win(){this.snd('win',.75)}};
-function Celebrar(){try{const a=new Audio('audio/aplausos.mp3');a.volume=.85;a.play().catch(()=>{});
+function Celebrar(g){try{const a=new Audio('audio/aplausos.mp3');a.volume=.9;a.play().catch(()=>{});if(g){setTimeout(()=>SFX.win(),900);setTimeout(()=>{try{const b=new Audio('audio/aplausos.mp3');b.volume=.8;b.play().catch(()=>{});}catch(e){}},5200);}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';document.body.appendChild(cv);
-  const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#ff2d78','#00ffcc','#ffe04a','#fff','#8b6cff'];
-  const p=[...Array(160)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*5|0]}));const t0=performance.now();
-  (function f(t){x.clearRect(0,0,W,H);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.035;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore();});if(t-t0<6000)requestAnimationFrame(f);else cv.remove();})(t0);}catch(e){}}
+  const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=g?['#ffd34a','#ff2d78','#00ffcc','#fff','#8b6cff','#ffb300']:['#ff2d78','#00ffcc','#ffe04a','#fff','#8b6cff'],T=g?15000:6000;
+  const p=[...Array(g?420:160)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));const t0=performance.now();
+  (function f(t){x.clearRect(0,0,W,H);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.035;q.r+=q.vr;if(g&&q.y>H&&t-t0<T-4000){q.y=-20;q.x=Math.random()*W;q.vy=2+Math.random()*4;}x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore();});if(t-t0<T)requestAnimationFrame(f);else cv.remove();})(t0);}catch(e){}}
 /* testimonios: audio del archivo; si falta, voz del teléfono */
 const Voice={a:null,id:null,sp:false,
   stop(){try{speechSynthesis.cancel()}catch(e){}if(this.a){this.a.pause();this.a=null;}this.sp=false;Music.duck=false;Music.apply();document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'));this.id=null;},
   play(id){this.stop();this.id=id;const d=K.decl[id];Music.duck=true;Music.apply();const box=$('.vbox');if(box)box.classList.add('playing');
     const done=()=>{if(this.id===id)this.stop();};
-    const speak=()=>{if(!('speechSynthesis' in window)){done();return;}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));if(!vs.length){toast('Este teléfono no tiene voz en español. Lee la declaración en el ebook.');done();return;}
+    const speak=()=>{if(!('speechSynthesis' in window)){done();return;}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));if(!vs.length){toast('Este teléfono no tiene voz en español. La declaración se puede leer en el ebook.');done();return;}
       const u=new SpeechSynthesisUtterance(d.text);u.lang='es-419';u.voice=vs.find(v=>/es-(MX|US|419|AR|CO|CL)/i.test(v.lang))||vs[0];u.onend=done;u.onerror=done;this.sp=true;speechSynthesis.speak(u);};
     const a=new Audio('audio/'+d.file);let fell=false;const fb=()=>{if(fell)return;fell=true;this.a=null;if(this.id===id)speak();};
     a.addEventListener('error',fb);a.addEventListener('ended',done);a.play().then(()=>{this.a=a;}).catch(fb);},
@@ -238,7 +239,7 @@ const NMAP={e2:'p1',e3:'p2'};   /* los datos dicen «sobre 2/3»; la app lo trad
 function habilitado(qr,arg){const c=C();let need;if(qr==='d'){if(!K.decl[arg])return false;need=K.decl[arg].need||'inicio';}else if(qr==='r'){const r=K.retos[arg-1];if(!r)return false;need=NMAP[r.need]||r.need||'inicio';}else need=NEED[qr];
   if(need===null||need===undefined)return true;if(need==='inicio')return c.started;return !!c[need];}
 function go(h){if(location.hash===h)route();else location.hash=h;}
-const VOLVER='<div class="back">Ya puedes volver al ebook para avanzar con el caso.</div>';
+const VOLVER='<div class="back">Ya se puede volver al ebook para avanzar con el caso.</div>';
 
 /* ================= pantallas ================= */
 const V={
@@ -246,27 +247,28 @@ const V={
   const un=S.key;
   const t1=`<div class="card ${un?'':'lock'}">${un?'':'<div class="bloq">BLOQUEADO</div>'}
     <div class="ghead"><div class="gtxt"><h2>Muerte a Medianoche</h2><div class="muted small">Misterio para parejas y amigos · Temporada 1</div></div><img class="gimg" src="img/grupo-mm1.jpg" alt=""></div>
-    <p>6 casos para ver quién es el investigador más hábil</p>
+    <p>6 casos y un Final para ver quién es el investigador más hábil, solo o en equipo</p>
     ${un?'<a class="btn main" href="#/casos">ABRIR CASOS</a>'
         :`<button class="btn gold" id="pedirclave">INGRESE CLAVE DE COMPRA</button>
-    <form id="f-key" autocomplete="off" hidden style="margin-top:6px"><input type="text" name="k" placeholder="TU CLAVE" aria-label="Clave de compra"><button class="btn main" type="submit">Desbloquear</button><div class="err" id="kmsg"></div></form>`}</div>`;
-  return `<div class="panel"><div class="kick" style="margin-top:6px">Total Nova</div><h2 style="font-size:1.8rem">Elige tu juego</h2><p class="muted">Cada juego se abre con la clave de su compra. Ten a mano tu e-book, tu smartphone y a jugar!!</p>${t1}</div>`;},
+    <form id="f-key" autocomplete="off" hidden style="margin-top:6px"><input type="text" name="k" placeholder="CLAVE" aria-label="Clave de compra"><button class="btn main" type="submit">Desbloquear</button><div class="err" id="kmsg"></div></form>`}</div>`;
+  return `<div class="panel"><div class="kick" style="margin-top:6px">Total Nova</div><h2 style="font-size:1.8rem">Elige tu juego</h2><p class="muted">Cada juego se abre con la clave de su compra. Con el e-book y el smartphone a mano, se puede jugar solo o en equipo.</p>${t1}</div>`;},
  casos(){
   if(!S.key)return V.home();const c=C();
   const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
   const st=n=>c.n===n&&c.solved?'Resuelto':c.n===n&&c.started?'En curso':'Sin empezar';
-  return `<div class="panel"><div class="kick" style="margin-top:6px">Muerte a Medianoche · Temporada 1</div><h2 style="font-size:1.8rem">Elige un caso</h2><p class="muted">Cada caso tiene su propio cronómetro. Toca uno para ver cómo comenzar.</p>`+
-   LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">Caso ${it.n} · ${cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos`:'Próximamente'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
+  return `<div class="panel"><div class="kick" style="margin-top:6px">Muerte a Medianoche · Temporada 1</div><h2 style="font-size:1.8rem">Elige un caso</h2><p class="muted">Cada caso tiene su propio cronómetro. Se toca uno para ver cómo comenzar. Se puede jugar solo o en equipo.</p>`+
+   LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">${it.n===7?'El Final':'Caso '+it.n+' · '+cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos${it.n===7&&!S.u7?' · 🔒 se abre con la clave de las seis palabras':''}`:'Próximamente'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
     return ok?`<a class="card" href="#/c${it.n}">${head}</a>`:`<div class="card lock">${head}</div>`;}).join('')+`</div>`;},
- idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Sigue las instrucciones del ebook. Usa el botón de QR cuando te lo pida.':'Usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
- otraPartida(){SFX.bad();const c=C();return `<div class="panel"><div class="kick">Partida en curso</div><h2>Tienes abierto el Caso ${c.n}</h2><p>Solo se puede jugar un caso a la vez, y este código es de otro caso. Si quieres cambiar, abandona la partida del Caso ${c.n}: se perderá su progreso y el cronómetro.</p><button class="btn main" id="abandonar">Abandonar el Caso ${c.n} y seguir</button><div class="back">O vuelve al ebook y continúa con tu partida actual.</div></div>`;},
- bloqueado(){SFX.bad();return `<div class="panel"><div class="kick">Código no habilitado</div><h2>QR no habilitado</h2><p>Debes cumplir las actividades previas.</p><div class="back">Vuelve al ebook y sigue las instrucciones desde donde quedaste.</div></div>`;},
+ idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Se siguen las instrucciones del ebook. Se usa el botón de QR cuando el ebook lo pida.':'Se usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
+ otraPartida(){SFX.bad();const c=C();return `<div class="panel"><div class="kick">Partida en curso</div><h2>Hay una partida abierta: ${c.n===7?'el Final':'Caso '+c.n}</h2><p>Solo se puede jugar un caso a la vez, y este código es de otro caso. Para cambiar, se puede abandonar la partida de ${c.n===7?'el Final':'Caso '+c.n}: se perderá su progreso y el cronómetro.</p><button class="btn main" id="abandonar">Abandonar ${c.n===7?'el Final':'el Caso '+c.n} y seguir</button><div class="back">O se vuelve al ebook y se continúa con la partida actual.</div></div>`;},
+ bloqueado(){SFX.bad();return `<div class="panel"><div class="kick">Código no habilitado</div><h2>QR no habilitado</h2><p>Primero se deben cumplir las actividades previas.</p><div class="back">Se vuelve al ebook y se siguen las instrucciones desde donde se quedó.</div></div>`;},
+ cerrado(){return `<div class="panel"><div class="kick">El Final · La firma del búho</div><h2>Final cerrado</h2><p>Para abrir el Final se deben ingresar las seis palabras del búho, una por cada caso resuelto, en el orden de los casos. Se pueden escribir con espacios o juntas, con o sin tildes.</p><p class="small muted">Las palabras aparecen al terminar cada caso y también en la hoja «Fin de la temporada… casi».</p><form id="f-lock" class="card" autocomplete="off"><input type="text" name="w" placeholder="LAS SEIS PALABRAS" aria-label="Las seis palabras del búho"><button class="btn main" type="submit">Abrir el Final</button><div class="err" id="lmsg"></div></form></div>`;},
  inicio(){const c=C();
   if(c.started)return `<div class="panel"><h2>${c.solved?'Caso resuelto':'Partida en curso'}</h2><p class="muted">La música y el cronómetro ya están en marcha.</p>${VOLVER}</div>`;
-  const sel=S.duel?'duelo':S.profile;const nota={novato:'Novato: tiempo máximo completo ('+fmt(LIMIT0)+'). Puedes pausar y reiniciar. Si se acaba el tiempo, igual puedes terminar (rango C).',inspector:'Inspector: sin pausa ni reinicio. Reducción del tiempo máximo en un 20% ('+fmt(Math.round(LIMIT0*REDUCCION))+' en vez de '+fmt(LIMIT0)+'). Al llegar a 00:00 el caso termina.',duelo:'Duelo: dos jugadores, un teléfono cada uno, el mismo caso e inicio simultáneo. Una sola acusación: si fallas, pierdes, aunque el otro jugador no hubiera terminado. Sin pausa ni reinicio.'}[sel];
+  const sel=S.duel?'duelo':S.profile;const nota={novato:'Novato: tiempo máximo completo ('+fmt(LIMIT0)+'). Se puede pausar y reiniciar. Si se acaba el tiempo, igual se puede terminar (rango C).',inspector:'Inspector: sin pausa ni reinicio. Reducción del tiempo máximo en un 20% ('+fmt(Math.round(LIMIT0*REDUCCION))+' en vez de '+fmt(LIMIT0)+'). Al llegar a 00:00 el caso termina.',duelo:'Duelo: dos jugadores, un teléfono cada uno, el mismo caso e inicio simultáneo. Una sola acusación: si se falla, se pierde, aunque el otro jugador no hubiera terminado. Sin pausa ni reinicio.'}[sel];
   return `<div class="panel"><h2>Perfil de juego</h2>
    <form id="f-ini" autocomplete="off">
-    ${S.key?'<div class="ok">✓ Clave de compra aceptada</div>':'<div class="kick" style="color:var(--sand)">Clave de compra</div><input type="text" name="k" placeholder="TU CLAVE" aria-label="Clave de compra">'}
+    ${S.key?'<div class="ok">✓ Clave de compra aceptada</div>':'<div class="kick" style="color:var(--sand)">Clave de compra</div><input type="text" name="k" placeholder="CLAVE" aria-label="Clave de compra">'}
     <div class="kick" style="margin-top:16px;color:var(--sand)">Modo o perfil</div>
     <div class="seg">${['novato','inspector','duelo'].map(x=>`<button type="button" data-p="${x}" class="${sel===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
     <div class="small muted">${nota}</div>
@@ -276,35 +278,35 @@ const V={
    <div class="row3"><button class="btn gold" id="v-pause">⏯ Play / Pausa</button><button class="btn" id="v-re">↺ Reinicio</button></div>${VOLVER}</div>`;},
  puerta(n){const c=C(),k=n==='p1'?'p1':'p2';
   if(c[k])return `<div class="panel" style="text-align:center"><div class="stamp">CORRECTA</div><h2>Respuesta correcta</h2>${VOLVER}</div>`;
-  return `<div class="panel"><div class="kick">Respuesta</div><h2>Ingresa tu respuesta</h2>
+  return `<div class="panel"><div class="kick">Respuesta</div><h2>Respuesta</h2>
    <form id="f-gate" data-k="${k}" autocomplete="off"><input type="text" name="a" inputmode="${K.gates[k==='p1'?2:3].inm}" placeholder="${K.gates[k==='p1'?2:3].ph}" aria-label="Respuesta"><button class="btn main" type="submit">Responder</button><div class="err" id="gmsg"></div></form></div>`;},
  pistas(){const c=C(),H=K.hints;
-  return `<div class="panel"><div class="kick">Pistas</div><h2>¿Atascados?</h2><p class="small muted">Cada pista resta 2:00. Van de la más suave a la más clara.</p>
+  return `<div class="panel"><div class="kick">Pistas</div><h2>¿Sin salida?</h2><p class="small muted">Cada pista resta 2:00. Van de la más suave a la más clara. Se puede pedir una o varias.</p>
   ${H.map((h,i)=>{const open=c.hints[i],can=i===0||c.hints[i-1];return open?`<div class="card"><div class="kick">Pista ${i+1}</div><b>${h[0]}</b><p style="margin:.4em 0 0">${h[1]}</p></div>`
-    :`<button class="btn gold" data-hint="${i}" ${can?'':'disabled'}>Pincha aquí para pista ${i+1} (−2:00)</button>`;}).join('')}${VOLVER}</div>`;},
+    :`<button class="btn gold" data-hint="${i}" ${can?'':'disabled'}>Pedir la pista ${i+1} (−2:00)</button>`;}).join('')}${VOLVER}</div>`;},
  r(id){const r=K.retos[id-1],c=C(),st=c.riddles[id];
-  const cab=`<div class="kick">Reto opcional ${id}</div><h2>${r.t}</h2><p class="small muted">Un solo intento. Acierto: +2:00. Fallo: −1:00.</p>`;
-  if(st==='ok')return `<div class="panel" style="text-align:center">${cab}<div class="stamp">RESUELTO</div><p>¡Bien visto! Ganaste <b>2:00</b>. La respuesta era <b>${r.ans[0]}</b>.</p>${VOLVER}</div>`;
+  const cab=`<div class="kick">Reto opcional ${id}</div><h2>${r.t}</h2><p class="small muted">Un solo intento. Si se acierta: +2:00. Si se falla: −1:00.</p>`;
+  if(st==='ok')return `<div class="panel" style="text-align:center">${cab}<div class="stamp">RESUELTO</div><p>¡Bien visto! Se ganan <b>2:00</b>. La respuesta era <b>${r.ans[0]}</b>.</p>${VOLVER}</div>`;
   if(st==='fail')return `<div class="panel">${cab}<div class="card"><p>No era esa (−1:00). La respuesta era <b>${r.ans[0]}</b>.</p></div>${VOLVER}</div>`;
-  return `<div class="panel">${cab}<h2 style="font-size:1.2rem">Ingresa tu respuesta</h2>${c.rhelp[id]?`<div class="card"><div class="kick">Ayuda</div>${r.help}</div>`:''}
+  return `<div class="panel">${cab}<h2 style="font-size:1.2rem">Ingreso de la respuesta</h2>${c.rhelp[id]?`<div class="card"><div class="kick">Ayuda</div>${r.help}</div>`:''}
    <form id="f-reto" data-id="${id}" autocomplete="off"><input type="text" name="a" inputmode="${r.inm}" placeholder="${r.ph}" aria-label="Respuesta"><button class="btn main" type="submit">Responder (un solo intento)</button></form>
    ${c.rhelp[id]?'':`<button class="btn gold" data-rhelp="${id}">Pedir ayuda (−2:00)</button>`}</div>`;},
  final(){const c=C();if(c.defeated)return V.derrota();if(c.solved)return V.resultado();
   const A=K.acusar,grp=k=>`<fieldset><legend>${A[k].t}</legend>${A[k].opts.map((x,i)=>`<label class="opt"><input type="radio" name="${k}" value="${i}" required><span>${x}</span></label>`).join('')}</fieldset>`;
-  return `<div class="panel"><div class="kick">Desafío final</div><h2>¿Ya tienes la respuesta del caso?</h2>
-   <p>${c.duel?'<b>Duelo: una sola oportunidad.</b> Si aciertas las tres, ganas. Si fallas, pierdes.':'Solo si estás seguro. Si te equivocas, pierdes 2:00.'}</p>
+  return `<div class="panel"><div class="kick">Desafío final</div><h2>¿Ya está resuelto el caso?</h2>
+   <p>${c.duel?'<b>Duelo: una sola oportunidad.</b> Si se aciertan las tres, se gana. Si se falla, se pierde.':'Solo con seguridad. Cada error resta 2:00.'}</p>
    <form id="f-acc" class="card">${grp('c')}${grp('m')}${grp('t')}<button class="btn main" type="submit">Presentar acusación</button><div class="err" id="amsg"></div></form></div>`;},
- derrota(){const c=C();const why=c.duelLost?'Tu acusación no fue perfecta.':c.rivalWon?'Tu rival ya acusó bien.':'Se acabó el tiempo.';
-  return `<div class="panel" style="text-align:center"><div class="stamp">${c.duel?'DUELO PERDIDO':'TIEMPO AGOTADO'}</div><h2>${c.duel?'Has perdido el duelo':'Caso no resuelto'}</h2><p>${why} Pueden intentarlo de nuevo desde cero.</p><button class="btn main" id="retry">↺ Intentar de nuevo</button></div>`;},
+ derrota(){const c=C();const why=c.duelLost?'La acusación no fue perfecta.':c.rivalWon?'El rival ya acusó bien.':'Se acabó el tiempo.';
+  return `<div class="panel" style="text-align:center"><div class="stamp">${c.duel?'DUELO PERDIDO':'TIEMPO AGOTADO'}</div><h2>${c.duel?'Duelo perdido':'Caso no resuelto'}</h2><p>${why} Se puede intentar de nuevo desde cero.</p><button class="btn main" id="retry">↺ Intentar de nuevo</button></div>`;},
  resultado(){const c=C(),hints=c.hints.filter(Boolean).length;
   const pts=100-hints*15-Math.min(c.errors,10)*3-c.sent*8;let rank=c.late?'C':(pts>=88?'S':pts>=70?'A':pts>=50?'B':'C');
   const cap={S:'Sin una sombra de duda',A:'Un trabajo limpio',B:'Resuelto con esfuerzo',C:c.late?'Resuelto fuera de tiempo':'Resuelto, por los pelos'}[rank];
-  return `${c.duel?'<div class="card" style="text-align:center"><div class="kick">Modo duelo</div><h2>🏆 ¡Ganaste el duelo!</h2></div>':''}
-   <div class="panel" style="text-align:center"><div class="stamp">CASO RESUELTO</div><h2>Respuesta correcta. Has ganado este juego.</h2></div>
+  return `${c.duel?'<div class="card" style="text-align:center"><div class="kick">Modo duelo</div><h2>🏆 ¡Duelo ganado!</h2></div>':''}
+   ${K.final?`<div class="panel" style="text-align:center;border:2px solid var(--gold);background:linear-gradient(180deg,rgba(255,211,74,.14),transparent)"><div style="font-size:2.6rem">🏆🎉🦉🎉🏆</div><div class="stamp" style="color:var(--gold);border-color:var(--gold)">TEMPORADA 1 RESUELTA</div><h2 style="font-size:1.7rem;color:var(--gold)">¡TODOS LOS CASOS RESUELTOS!</h2><p><b>¡Investigación de Élite!</b> Felicitaciones.</p><p>Desde la villa del lago hasta la biblioteca del Ateneo, seis misterios cayeron uno tras otro, y la firma del búho por fin tiene nombre. Cada pista leída, cada contradicción descubierta y cada minuto jugado quedaron en el expediente.</p><p>Ya no quedan secretos en la medianoche. Quedan, eso sí, las ganas de más: este es el tipo de equipo, de a dos, de a muchos o de una sola mente, que no se rinde ante ningún misterio.</p><p style="font-size:1.15rem;color:var(--gold)"><b>PD: ¿Estará lista la investigación para los casos de la Temporada 2?</b></p></div>`:`<div class="panel" style="text-align:center"><div class="stamp">CASO RESUELTO</div><h2>Respuesta correcta. ¡Caso resuelto!</h2></div>`}
    <div class="panel"><div class="card" style="text-align:center"><div class="rank">${rank}</div><div class="muted">${cap}</div></div>
    <div class="stats"><div><b>${fmt(elapsed())}</b><span>Tiempo usado</span></div><div><b>${hints}/3</b><span>Pistas</span></div><div><b>${c.errors+c.sent}</b><span>Errores</span></div></div>
    <div class="card paper" style="margin-top:14px"><b>La solución</b>${K.solucion}</div>
-   <div class="card" style="text-align:center"><div class="kick">Palabra del búho</div><div class="word">${K.palabra}</div><p class="small muted">Es la palabra n.º ${K.n} del código del Final.</p></div>${VOLVER}</div>`;}
+   ${K.final?'':`<div class="card" style="text-align:center"><div class="kick">Palabra del búho</div><div class="word">${K.palabra}</div><p class="small muted">Es la palabra n.º ${K.n} del código del Final.</p></div>`}${VOLVER}</div>`;}
 };
 
 /* ================= ruteo ================= */
@@ -323,6 +325,7 @@ function route(soft){
   if(!CASOS[nCaso]){go('#/casos');return;}
   if(C().started&&C().n!==nCaso){v.innerHTML=V.otraPartida();ui();const b=$('#abandonar');if(b)b.onclick=()=>{Voice.stop();Music.stop();const k=S.key;S.c=freshC();S.key=k;save();Route.last=null;go('#/c'+nCaso);};return;}   /* hay otra partida en curso */
   setCaso(nCaso);tick();
+  if(K.final&&!S.u7){v.innerHTML=V.cerrado();ui();return;}
   if(!m[2]){v.innerHTML=V.inicio();bindIni();ui();return;}
   const qr=m[2].toLowerCase(),arg=(m[3]||'').toLowerCase();
   if(qr==='comenzar'||qr==='inicio'){v.innerHTML=V.inicio();bindIni();ui();return;}
@@ -348,24 +351,25 @@ function hudLista(ruta){const sc=`<button class="ibtn on scan" data-scan aria-la
 function bindIni(){const f=$('#f-ini');if(!f)return;
   f.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;S.duel=p==='duelo';S.profile=p==='novato'?'novato':'inspector';save();tick();const k=f.k?f.k.value:'';$('#view').innerHTML=V.inicio();bindIni();if(k&&$('#f-ini').k)$('#f-ini').k.value=k;});
   f.onsubmit=e=>{e.preventDefault();
-    if(!S.key){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#imsg').textContent='Esa clave no es válida. Revisa la clave de tu correo de compra.';return;}S.key=true;}
+    if(!S.key){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#imsg').textContent='Esa clave no es válida. Se debe revisar la clave del correo de compra.';return;}S.key=true;}
     const c=C();c.n=CUR;c.started=true;c.start=now();c.pausedTotal=0;c.profile=S.duel?'inspector':S.profile;c.duel=!!S.duel;save();
     Music.start();SFX.unlock();ui();tick();route(true);};}
 
 /* ================= eventos ================= */
 document.addEventListener('submit',e=>{const f=e.target;if(f.id==='f-ini')return;e.preventDefault();const c=C();
-  if(f.id==='f-key'){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#kmsg').textContent='Esa clave no es válida. Revisa la clave de tu correo de compra.';return;}S.key=true;save();SFX.ok();toast('¡Clave válida! Elige un caso');go('#/casos');return;}
+  if(f.id==='f-lock'){if(h53(norm(f.w.value))===K.lock.hash){S.u7=true;save();SFX.unlock();toast('¡Final abierto!');route(true);}else{SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#lmsg').textContent='Esas palabras no abren el Final. Se deben revisar las seis palabras, en el orden de los casos.';}return;}
+  if(f.id==='f-key'){const g=KEYS[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#kmsg').textContent='Esa clave no es válida. Se debe revisar la clave del correo de compra.';return;}S.key=true;save();SFX.ok();toast('¡Clave válida! Elige un caso');go('#/casos');return;}
   if(f.id==='f-gate'){const k=f.dataset.k,g=K.gates[k==='p1'?2:3],v=norm(f.a.value);if(!v)return;
     if(g.ans.includes(v)){c[k]=true;save();SFX.win();toast('¡Correcto!');route(true);}
-    else{c.errors++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#gmsg').textContent='Respuesta incorrecta (−2:00). Puedes reintentarlo, volver a revisar los antecedentes o buscar pistas.';f.a.value='';}}
+    else{c.errors++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#gmsg').textContent='Respuesta incorrecta (−2:00). Se puede reintentar, volver a revisar los antecedentes o buscar pistas.';f.a.value='';}}
   if(f.id==='f-reto'){const id=+f.dataset.id,r=K.retos[id-1],v=norm(f.a.value);if(!v||c.riddles[id]||c.end)return;
     if(r.ans.includes(v)){c.riddles[id]='ok';c.penalty-=RBONUS;save();SFX.win();toast('¡Acertaste! +2:00');}else{c.riddles[id]='fail';c.penalty+=RFAIL;save();SFX.bad();toast('No era: −1:00');}route(true);tick();}
   if(f.id==='f-acc'){
-    if(c.duel&&f.dataset.armed!=='1'){f.dataset.armed='1';const b=f.querySelector('button');b.textContent='¿Confirmas? Es tu única oportunidad';setTimeout(()=>{if(f.isConnected){f.dataset.armed='0';b.textContent='Presentar acusación';}},4000);return;}
+    if(c.duel&&f.dataset.armed!=='1'){f.dataset.armed='1';const b=f.querySelector('button');b.textContent='¿Confirmar? Es la única oportunidad';setTimeout(()=>{if(f.isConnected){f.dataset.armed='0';b.textContent='Presentar acusación';}},4000);return;}
     const fd=new FormData(f),A=K.acusar,ok=(+fd.get('c')===A.c.ok)+(+fd.get('m')===A.m.ok)+(+fd.get('t')===A.t.ok);
-    if(ok===3){c.solved=true;c.end=now();save();SFX.stamp();setTimeout(()=>SFX.ok(),300);Music.duck=false;route(true);tick();Celebrar();}
+    if(ok===3){c.solved=true;c.end=now();save();SFX.stamp();setTimeout(()=>SFX.ok(),300);Music.duck=false;route(true);tick();Celebrar(!!K.final);}
     else if(c.duel){c.duelLost=true;c.defeated=true;c.end=now();c.sent++;save();SFX.bad();Music.stop();route(true);tick();}
-    else{c.sent++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#amsg').textContent='Acertaste '+ok+' de 3 (−2:00). Puedes reintentarlo o volver a revisar los antecedentes o buscar pistas.';}}
+    else{c.sent++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#amsg').textContent='Acertaste '+ok+' de 3 (−2:00). Se puede reintentar o volver a revisar los antecedentes o buscar pistas.';}}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const c=C();
   if(t.id==='b-pause'||t.id==='b-resume')pause();
@@ -379,7 +383,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   else if(t.id==='b-cfg'){$('#vol').value=Math.round(S.vol*100);$('#tvol').value=Math.round(S.tickVol*100);$('#cfg').classList.add('open');}
   else if(t.id==='cfg-x')$('#cfg').classList.remove('open');
   else if(t.id==='tk'){S.tick=S.tick===false;save();ui();Tick.apply();}
-  else if(t.id==='rival'){if(t.dataset.a!=='1'){t.dataset.a='1';t.textContent='¿Tu rival ya acusó bien? Toca otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.a='0';t.textContent='Mi rival ya ganó';}},4000);}else{c.rivalWon=true;c.defeated=true;c.end=now();save();SFX.bad();Music.stop();$('#cfg').classList.remove('open');route(true);tick();}}
+  else if(t.id==='rival'){if(t.dataset.a!=='1'){t.dataset.a='1';t.textContent='¿El rival ya acusó bien? Tocar otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.a='0';t.textContent='Mi rival ya ganó';}},4000);}else{c.rivalWon=true;c.defeated=true;c.end=now();save();SFX.bad();Music.stop();$('#cfg').classList.remove('open');route(true);tick();}}
   else if(t.id==='b-scan'||t.dataset.scan!==undefined)Scan.open();
   else if(t.dataset.hback!==undefined){if(NAV.length>1){NAV.pop();navBack=true;go(NAV[NAV.length-1]);}else go('#/');}
   else if(t.id==='pedirclave'){const f=$('#f-key');if(f){f.hidden=!f.hidden;if(!f.hidden)f.k.focus();}}
@@ -401,10 +405,10 @@ document.addEventListener('pointerdown',()=>{const c=C();if(c.started&&!c.paused
 
 /* ================= lector QR integrado (cámara o foto) ================= */
 const Scan={stream:null,raf:0,det:null,busy:false,
- async open(){$('#scan').classList.add('open');$('#scanv').style.display='';$('#scanmsg').textContent='Apunta la cámara a un solo código QR del ebook y acércate hasta que llene buena parte de la imagen. Si no lo lee, toca «ESCANEA CÓDIGO QR» para tomarle una foto.';
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scanv').style.display='none';$('#scanmsg').textContent='Toma una foto del código QR (acércate hasta que llene buena parte de la foto).';$('#scanfile').click();return;}
+ async open(){$('#scan').classList.add('open');$('#scanv').style.display='';$('#scanmsg').textContent='Se apunta la cámara a un solo código QR del ebook, acercándola hasta que llene buena parte de la imagen. Si no lo lee, se toca «ESCANEA CÓDIGO QR» para tomarle una foto.';
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scanv').style.display='none';$('#scanmsg').textContent='Se toma una foto del código QR (acercándola hasta que llene buena parte de la foto).';$('#scanfile').click();return;}
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});const v=$('#scanv');v.setAttribute('playsinline','');v.muted=true;v.srcObject=this.stream;$('#scandiag').textContent='Cámara conectada, iniciando imagen…';v.play().catch(()=>{});try{const tr=this.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){}this.n=0;this.loop();}
-  catch(e){$('#scanv').style.display='none';$('#scandiag').textContent='Error de cámara: '+(e&&e.name||e);$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Toca «ESCANEA CÓDIGO QR» y apunta al QR.';}},
+  catch(e){$('#scanv').style.display='none';$('#scandiag').textContent='Error de cámara: '+(e&&e.name||e);$('#scanmsg').textContent=(window.isSecureContext?'No se pudo usar la cámara. ':'La cámara en vivo necesita una conexión segura (https). ')+'Se toca «ESCANEA CÓDIGO QR» y se apunta al QR.';}},
  close(){const dg=$('#scandiag');if(dg)dg.textContent='';cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}$('#scanv').srcObject=null;$('#scan').classList.remove('open');},
  lib(){if(window.jsQR)return Promise.resolve(true);return new Promise(r=>{const s=document.createElement('script');s.src='vendor/jsQR.min.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s);});},
  async decode(cv){if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await this.det.detect(cv);if(r.length)return r[0].rawValue;}catch(e){}}
@@ -428,7 +432,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
   if(/^#\/casos$/.test(h)){this.close();toast('Código leído');go(h);return true;}
   const mm=/^#\/c(\d+)(\/|$)/.exec(h);
   if(mm&&CASOS[+mm[1]]){const c=C();this.close();toast('Código leído');go(h);return true;}
-  $('#scanmsg').textContent='Ese código no es de este juego. Prueba con otro.';SFX.bad();return false;},
+  $('#scanmsg').textContent='Ese código no es de este juego. Se puede probar con otro.';SFX.bad();return false;},
  async decodeMulti(img){const W=img.width,H=img.height,M=Math.max(W,H);
   const crop=async(sx,sy,sw,sh,maxSide)=>{const k=Math.min(1,maxSide/Math.max(sw,sh));const cw=Math.round(sw*k),ch=Math.round(sh*k);if(cw<120||ch<120)return null;
    const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const x=cv.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
@@ -441,8 +445,8 @@ const Scan={stream:null,raf:0,det:null,busy:false,
   for(const f of [.6,.4]){const tw=Math.round(W*f),th=Math.round(H*f),stx=Math.max(1,Math.round((W-tw)/2)),sty=Math.max(1,Math.round((H-th)/2));
    for(let y=0;y<=H-th+1;y+=sty)for(let x=0;x<=W-tw+1;x+=stx){const t=await crop(x,y,Math.min(tw,W-x),Math.min(th,H-y),1000);if(t)return t;await new Promise(r=>setTimeout(r,0));}}
   return null;},
- async fromFile(f){if(!f)return;$('#scanmsg').textContent='Leyendo el código…';let img;try{img=await createImageBitmap(f);}catch(e){$('#scanmsg').textContent='No pude abrir la foto. Prueba de nuevo.';return;}
-  const t=await this.decodeMulti(img);if(!t){$('#scanmsg').textContent='No pude leer el código. Acércate hasta que el QR llene buena parte de la foto, con buena luz y sin reflejos, y prueba de nuevo.';return;}this.handle(t);}};
+ async fromFile(f){if(!f)return;$('#scanmsg').textContent='Leyendo el código…';let img;try{img=await createImageBitmap(f);}catch(e){$('#scanmsg').textContent='No se pudo abrir la foto. Se puede probar de nuevo.';return;}
+  const t=await this.decodeMulti(img);if(!t){$('#scanmsg').textContent='No se pudo leer el código. Conviene acercarse hasta que el QR llene buena parte de la foto, con buena luz y sin reflejos, y probar de nuevo.';return;}this.handle(t);}};
 $('#scanfile').addEventListener('change',e=>{Scan.fromFile(e.target.files[0]);e.target.value='';});
 
 /* ================= arranque ================= */

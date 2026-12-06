@@ -45,7 +45,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántos minutos dura el segundo acto, desde que comienza hasta el gran trueno?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -55,7 +55,7 @@
   },
   "3": {
    "q": "¿Cuántos centímetros más alto es Joel Ríos que Ramiro Godoy?",
-   "help": "Escriban solo el número de centímetros.",
+   "help": "Se escribe solo el número de centímetros.",
    "ph": "CM",
    "inm": "numeric",
    "ans": [
@@ -71,7 +71,7 @@
   ],
   [
    "Qué contradicción buscar",
-   "Comparen la altura de la máscara en el video con la estatura de los actores en el programa de mano."
+   "Conviene comparar la altura de la máscara en el video con la estatura de los actores en el programa de mano."
   ],
   [
    "Casi la respuesta",
@@ -119,7 +119,7 @@
    "ans": [
     "120"
    ],
-   "help": "Multipliquen los pisos por los palcos de cada piso, y luego por las personas de cada palco.",
+   "help": "Se multiplican los pisos por los palcos de cada piso, y luego por las personas de cada palco.",
    "ph": "000",
    "inm": "numeric",
    "need": null
@@ -130,7 +130,7 @@
    "ans": [
     "PAYASO"
    ],
-   "help": "Para descifrar, retrocedan 6 letras cada vez: la V vuelve a ser P.",
+   "help": "Para descifrar, se retroceden 6 letras cada vez: la V vuelve a ser P.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
@@ -141,7 +141,7 @@
    "ans": [
     "10"
    ],
-   "help": "Calculen los segundos totales (20 por 30) y conviértanlos a minutos.",
+   "help": "Se calculan los segundos totales (20 por 30) y se convierten a minutos.",
    "ph": "00",
    "inm": "numeric",
    "need": "e2"

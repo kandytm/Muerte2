@@ -38,7 +38,7 @@
  "gates": {
   "2": {
    "q": "¿Cuántos minutos pasan entre el final de los fuegos, según el programa oficial, y la hora en que se detuvo el reloj de Bruno?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -48,7 +48,7 @@
   },
   "3": {
    "q": "¿Cuántos minutos pasaron entre la primera y la última foto de Iván en la barca?",
-   "help": "Escriban solo el número de minutos.",
+   "help": "Se escribe solo el número de minutos.",
    "ph": "MINUTOS",
    "inm": "numeric",
    "ans": [
@@ -60,7 +60,7 @@
  "hints": [
   [
    "Dónde mirar",
-   "Comparen la hora del reloj (00:07) con lo que oyó la vecina y con el programa del festival."
+   "Conviene comparar la hora del reloj (00:07) con lo que oyó la vecina y con el programa del festival."
   ],
   [
    "Qué contradicción buscar",
@@ -68,7 +68,7 @@
   ],
   [
    "Casi la respuesta",
-   "Iván estaba en la barca y Hugo pagaba en un bar a 20 minutos. La vecina vio a alguien con ropa clara. Revisen de qué color era la manga del vestido en la foto de las 23:41."
+   "Iván estaba en la barca y Hugo pagaba en un bar a 20 minutos. La vecina vio a alguien con ropa clara. Conviene revisar de qué color era la manga del vestido en la foto de las 23:41."
   ]
  ],
  "acusar": {
@@ -108,7 +108,7 @@
  "retos": [
   {
    "t": "El reloj de la plaza",
-   "q": "El reloj de la torre de la plaza se adelanta 6 minutos cada hora. Lo pusieron en hora a las 21:00. Cuando son las 00:00 en punto, ¿qué hora marca ese reloj? Escriban cuatro números, sin dos puntos.",
+   "q": "El reloj de la torre de la plaza se adelanta 6 minutos cada hora. Lo pusieron en hora a las 21:00. Cuando son las 00:00 en punto, ¿qué hora marca ese reloj? Se escriben cuatro números, sin dos puntos.",
    "ans": [
     "0018"
    ],
@@ -123,7 +123,7 @@
    "ans": [
     "PUENTE"
    ],
-   "help": "Para descifrar, retrocedan 2 letras cada vez: la R vuelve a ser P.",
+   "help": "Para descifrar, se retroceden 2 letras cada vez: la R vuelve a ser P.",
    "ph": "PALABRA",
    "inm": "text",
    "need": null
