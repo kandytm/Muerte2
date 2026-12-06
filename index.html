@@ -418,7 +418,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
      if('BarcodeDetector' in window){try{this.det=this.det||new BarcodeDetector({formats:['qr_code']});const r=await Promise.race([this.det.detect(v),new Promise((_,j)=>setTimeout(j,600))]);if(r.length)t=r[0].rawValue;}catch(e){}}
      if(!t){
       /* cada vuelta prueba una zona distinta del cuadro (completo, centro 60 %, centro 40 %) y un tamaño que jsQR lee bien */
-      const W=v.videoWidth,H=v.videoHeight,f=[1,.6,.4][k++%3],sw=Math.round(W*f),sh=Math.round(H*f),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2),sc=Math.min(1,(f===1?1000:720)/Math.max(sw,sh));
+      const W=v.videoWidth,H=v.videoHeight,f=[1,.6,.4][k++%3],sw=Math.round(W*f),sh=Math.round(H*f),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2),sc=Math.min(1,1600/Math.max(sw,sh));/* resolución casi nativa: reducir la imagen borra los módulos de un QR pequeño */
       cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
       t=await this.decode(cv);
       if(!t&&k%2===0){x.filter='grayscale(1) contrast(1.8)';x.drawImage(cv,0,0);x.filter='none';t=await this.decode(cv);}
