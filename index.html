@@ -262,6 +262,7 @@ const V={
    LISTA.map(it=>{const ok=!!CASOS[it.n];const mine=c.n===it.n;const head=`<div class="ghead"><div class="gtxt"><div class="kick">Caso ${it.n} · ${cap(it.d)}</div><h2>${it.t}</h2><div class="muted small">${ok?`Tiempo máximo: ${it.m} minutos`:'Próximamente en el Modelo 3'}</div></div><img class="gimg" src="img/escena-${it.n}.jpg" alt="" loading="lazy"></div>`;
     return ok?`<a class="card" href="#/c${it.n}">${head}</a>`:`<div class="card lock">${head}</div>`;}).join('')+`</div>`;},
  idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Sigue las instrucciones del ebook. Usa el botón de QR cuando te lo pida.':'Usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
+ otraPartida(){SFX.bad();const c=C();return `<div class="panel"><div class="kick">Partida en curso</div><h2>Tienes abierto el Caso ${c.n}</h2><p>Solo se puede jugar un caso a la vez, y este código es de otro caso. Si quieres cambiar, abandona la partida del Caso ${c.n}: se perderá su progreso y el cronómetro.</p><button class="btn main" id="abandonar">Abandonar el Caso ${c.n} y seguir</button><div class="back">O vuelve al ebook y continúa con tu partida actual.</div></div>`;},
  bloqueado(){SFX.bad();return `<div class="panel"><div class="kick">Código no habilitado</div><h2>QR no habilitado</h2><p>Debes cumplir las actividades previas.</p><div class="back">Vuelve al ebook y sigue las instrucciones desde donde quedaste.</div></div>`;},
  inicio(){const c=C();
   if(c.started)return `<div class="panel"><h2>${c.solved?'Caso resuelto':'Partida en curso'}</h2><p class="muted">La música y el cronómetro ya están en marcha.</p>${VOLVER}</div>`;
@@ -323,7 +324,7 @@ function route(soft){
   if(lista){const ruta=h.replace(/^#\/?/,'');hudLista(ruta);v.innerHTML=ruta==='casos'?V.casos():V.home();ui();return;}
   const nCaso=m?+m[1]:0;
   if(!CASOS[nCaso]){go('#/casos');return;}
-  if(C().started&&C().n!==nCaso){v.innerHTML=V.bloqueado();ui();return;}   /* hay otra partida en curso */
+  if(C().started&&C().n!==nCaso){v.innerHTML=V.otraPartida();ui();const b=$('#abandonar');if(b)b.onclick=()=>{Voice.stop();Music.stop();const k=S.key;S.c=freshC();S.key=k;save();Route.last=null;go('#/c'+nCaso);};return;}   /* hay otra partida en curso */
   setCaso(nCaso);tick();
   if(!m[2]){v.innerHTML=V.inicio();bindIni();ui();return;}
   const qr=m[2].toLowerCase(),arg=(m[3]||'').toLowerCase();
@@ -428,7 +429,7 @@ const Scan={stream:null,raf:0,det:null,busy:false,
  handle(text){let h='';try{h=new URL(text,location.href).hash;}catch(e){}
   if(/^#\/casos$/.test(h)){this.close();toast('Código leído');go(h);return true;}
   const mm=/^#\/c(\d+)(\/|$)/.exec(h);
-  if(mm&&CASOS[+mm[1]]){const c=C();if(c.started&&c.n!==+mm[1]){$('#scanmsg').textContent='Ese código es de otro caso. Ahora estás jugando el Caso '+c.n+'.';SFX.bad();return false;}this.close();toast('Código leído');go(h);return true;}
+  if(mm&&CASOS[+mm[1]]){const c=C();this.close();toast('Código leído');go(h);return true;}
   $('#scanmsg').textContent='Ese código no es de este juego. Prueba con otro.';SFX.bad();return false;},
  async decodeMulti(img){const W=img.width,H=img.height,M=Math.max(W,H);
   const crop=async(sx,sy,sw,sh,maxSide)=>{const k=Math.min(1,maxSide/Math.max(sw,sh));const cw=Math.round(sw*k),ch=Math.round(sh*k);if(cw<120||ch<120)return null;
