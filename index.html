@@ -258,7 +258,7 @@ function doRestart(){Voice.stop();const k=S.key,p=C().profile,d=C().duel;S.c=fre
 /* Un QR solo abre lo suyo, y solo si ya se superó la etapa que exige. */
 const NEED={inicio:null,pistas:'inicio',p1:'inicio',p2:'p1',final:'p2'};
 const NMAP={e2:'p1',e3:'p2'};   /* los datos dicen «sobre 2/3»; la app lo traduce a «puerta 1/2 superada» */
-function habilitado(qr,arg){const c=C();let need;if(qr==='d'){if(!K.decl[arg])return false;need=K.decl[arg].need||'inicio';}else if(qr==='r'){const r=K.retos[arg-1];if(!r)return false;need=NMAP[r.need]||r.need||'inicio';}else need=NEED[qr];
+function habilitado(qr,arg){const c=C();let need;if(K.tipo==='escape'&&!c.started)return false;if(qr==='d'){if(!K.decl[arg])return false;need=K.decl[arg].need||'inicio';}else if(qr==='r'){const r=K.retos[arg-1];if(!r)return false;need=NMAP[r.need]||r.need||'inicio';}else need=NEED[qr];
   if(need===null||need===undefined)return true;if(need==='inicio')return c.started;if(/^s\d$/.test(need))return (c.step||0)>=+need[1];return !!c[need];}
 function go(h){if(location.hash===h)route();else location.hash=h;}
 const VOLVER='<div class="back">Ya se puede volver al ebook para avanzar con el caso.</div>';
@@ -297,6 +297,7 @@ const V={
  idle(){const c=C();return `<div class="idle"><div class="big">${c.started?'Partida en curso':'Escanea el código de inicio del ebook'}</div><div class="small muted">${c.started?'Se siguen las instrucciones del ebook. Se usa el botón de QR cuando el ebook lo pida.':'Se usa el botón de QR de arriba o la cámara del teléfono.'}</div></div>`;},
  otraPartida(){SFX.bad();const c=C();const nm=c.n===7?'el Final':c.n>7?'la Aventura '+(c.n-7)+' de la Trilogía':'el Caso '+c.n;return `<div class="panel"><div class="kick">Partida en curso</div><h2>Hay una partida abierta: ${nm}</h2><p>Solo se puede jugar un caso a la vez, y este código es de otro caso. Para cambiar, se puede abandonar la partida de ${nm}: se perderá su progreso y el cronómetro.</p><button class="btn main" id="abandonar">Abandonar ${nm} y seguir</button><div class="back">O se vuelve al ebook y se continúa con la partida actual.</div></div>`;},
  bloqueado(){SFX.bad();return `<div class="panel"><div class="kick">Código no habilitado</div><h2>QR no habilitado</h2><p>Primero se deben cumplir las actividades previas.</p><div class="back">Se vuelve al ebook y se siguen las instrucciones desde donde se quedó.</div></div>`;},
+ pasoHecho(k){return `<div class="panel"><div class="kick">Paso ${k}</div><h2>Paso ${k} ya resuelto ✓</h2><p>La aventura sigue en el paso ${(C().step||0)+1}.</p><a class="btn gold" href="#/c${K.n}">Ir al paso actual</a></div>`;},
  cerrado(){return `<div class="panel"><div class="kick">El Final · La firma del búho</div><h2>Final cerrado</h2><p>Para abrir el Final se deben ingresar las seis palabras del búho, una por cada caso resuelto, en el orden de los casos. Se pueden escribir con espacios o juntas, con o sin tildes.</p><p class="small muted">Las palabras aparecen al terminar cada caso y también en la hoja «Fin de la temporada… casi».</p><form id="f-lock" class="card" autocomplete="off"><input type="text" name="w" placeholder="LAS SEIS PALABRAS" aria-label="Las seis palabras del búho"><button class="btn main" type="submit">Abrir el Final</button><div class="err" id="lmsg"></div></form></div>`;},
  inicio(){const c=C();
   if(c.started&&K.tipo==='escape')return c.solved?V.resultado():V.pasos();
@@ -313,7 +314,7 @@ const V={
     <button class="btn main" type="submit" style="margin-top:18px">▶ Comenzar partida</button><div class="err" id="imsg"></div></form></div>`;},
  d(id){const d=K.decl[id];return `<div class="panel"><div class="kick">Testimonio</div><div class="who">${d.who}</div><div class="meta">${d.role}</div>
    <div class="vbox"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
-   <div class="row3"><button class="btn gold" id="v-pause">⏯ Play / Pausa</button><button class="btn" id="v-re">↺ Reinicio</button></div>${VOLVER}</div>`;},
+   <div class="row3"><button class="btn gold" id="v-pause">⏯ Play / Pausa</button><button class="btn" id="v-re">↺ Reinicio</button></div>${volver()}</div>`;},
 pasos(){const c=C(),n=c.step||0,i=Math.min(n,K.pasos.length-1),p=K.pasos[i];c.sh=c.sh||{};c.tr=c.tr||{};const hs=c.sh[i]||0;
   const lista=K.pasos.map((q,j)=>`<div class="small" style="padding:2px 0;opacity:${j>n?.45:1}">${j<n?'✓':j===n?'▶':'·'} Paso ${j+1} · ${q.titulo}</div>`).join('');
   const camp=p.campos.map((f,j)=>`<label class="small muted" for="pa${j}">${f.l}</label><input type="text" id="pa${j}" name="a${j}" placeholder="${f.ph}" autocomplete="off" aria-label="${f.l}">`).join('');
@@ -321,9 +322,11 @@ pasos(){const c=C(),n=c.step||0,i=Math.min(n,K.pasos.length-1),p=K.pasos[i];c.sh
   const au=p.audio?`<div class="card"><div class="kick">Señal de la Carta 04</div><div class="vbox"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div><button type="button" class="btn gold" data-senal>▶ Reproducir la señal</button>${c.tr[i]?`<div class="back">${p.trans}</div>`:`<button type="button" class="btn" data-trans="${i}">Ver la transcripción (−2:00)</button>`}</div>`:'';
   let rel='';if(c.rel&&c.rel.i===i){rel=c.rel.left>0?`<div class="card"><div class="kick">Respuesta bloqueada</div><p style="margin:.2em 0 0">Con las dos pistas usadas y un error, la respuesta se libera tras una espera: <b id="rel">${fmt(c.rel.left)}</b>. El reloj sigue corriendo.</p></div>`:`<div class="card"><div class="kick">Respuesta liberada</div><p style="margin:.2em 0 0">La respuesta de este paso es <b>${p.resp.join(' y ')}</b>. Con una respuesta liberada, el rango máximo es B.</p></div>`;}
   const retos=K.retos.map((r,j)=>{const st=c.riddles[j+1],ok=habilitado('r',j+1);return ok?`<a class="btn gold" href="#/c${K.n}/r/${j+1}">Reto opcional ${j+1}: ${r.t}${st?(st==='ok'?' ✓':' ✗'):' (+2:00 / −1:00)'}</a>`:`<button type="button" class="btn" disabled>🔒 Reto opcional ${j+1}: se habilita en el paso ${r.need[1]}</button>`;}).join('');
+  const tes=K.decl?Object.keys(K.decl).filter(id=>habilitado('d',id)).map(id=>`<a class="btn gold" href="#/c${K.n}/d/${id}">🎧 ${K.decl[id].who}</a>`).join(''):'';
   return `<div class="panel"><div class="kick">${p.kick}</div><h2>${p.titulo}</h2><p>${p.texto}</p>${au}${rel}
    <form id="f-paso" autocomplete="off">${camp}<button class="btn main" type="submit">Responder</button><div class="err" id="pmsg"></div></form>
    ${hs>=2?'':''}${pist}
+   ${tes?`<div class="card"><div class="kick">Testimonios</div><p class="small muted">También se escuchan con el QR del libro.</p>${tes}</div>`:''}
    <div class="card"><div class="kick">Progreso</div>${lista}</div>
    <div class="card"><div class="kick">Retos opcionales</div><p class="small muted">Un solo intento por reto: acierto suma 2:00 y da un dato de la misión; fallo resta 1:00.</p>${retos}</div></div>`;},
  puerta(n){const c=C(),k=n==='p1'?'p1':'p2';
@@ -381,8 +384,11 @@ function route(soft){
   if(!m[2]){v.innerHTML=V.inicio();bindIni();ui();return;}
   const qr=m[2].toLowerCase(),arg=(m[3]||'').toLowerCase();
   if(qr==='comenzar'||qr==='inicio'){v.innerHTML=V.inicio();bindIni();ui();return;}
-  const known=K.tipo==='escape'?(qr==='r'&&K.retos[+arg-1]):(qr==='pistas'||qr==='p1'||qr==='p2'||qr==='final'||(qr==='d'&&K.decl[arg])||(qr==='r'&&K.retos[+arg-1]));
+  const known=K.tipo==='escape'?((qr==='r'&&K.retos[+arg-1])||(qr==='s'&&K.pasos[+arg-1])||(qr==='d'&&K.decl&&K.decl[arg])):(qr==='pistas'||qr==='p1'||qr==='p2'||qr==='final'||(qr==='d'&&K.decl[arg])||(qr==='r'&&K.retos[+arg-1]));
   if(!known){if(K.tipo==='escape'&&C().started){v.innerHTML=C().defeated?V.derrota():C().solved?V.resultado():V.pasos();}else{v.innerHTML=V.inicio();bindIni();}ui();return;}
+  if(K.tipo==='escape'&&qr==='s'){const k=+arg,c=C(),st=c.step||0;   /* QR de un paso del libro: abre ese paso si ya se llegó a él */
+    if(!c.started){if(k===1){v.innerHTML=V.inicio();bindIni();}else v.innerHTML=V.bloqueado();ui();return;}
+    v.innerHTML=c.defeated?V.derrota():c.solved?V.resultado():k-1===st?V.pasos():k-1<st?(soft?V.pasos():V.pasoHecho(k)):V.bloqueado();ui();return;}
   if(!habilitado(qr,arg)){v.innerHTML=V.bloqueado();ui();return;}
   if(C().defeated&&(qr!=='final'||K.tipo==='escape')){v.innerHTML=V.derrota();ui();return;}
   v.innerHTML=qr==='d'?V.d(arg):qr==='p1'||qr==='p2'?V.puerta(qr):qr==='pistas'?V.pistas():qr==='r'?V.r(+arg):V.final();

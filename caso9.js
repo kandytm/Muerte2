@@ -160,5 +160,35 @@
    "help": "Se revisan los datos del dossier del caso, en el libro."
   }
  ],
- "solucion": "<p><strong>Paso 1:</strong> regla impreso × 3 − 10 → Carta 02 = 32 · Carta 03 = 14 · Carta 05 = 50.</p><p><strong>Paso 2:</strong> nota vigente: 3 × 32 − 14 = 82.</p><p><strong>Paso 3:</strong> 82 es par → regla A → 1928 (ráfagas de 1, 9, 2 y 8 golpes).</p><p><strong>Paso 4:</strong> HALE.</p><p><strong>Paso 5:</strong> HAL50.</p><p><strong>Retos:</strong> Ibarra pagó $28.000 · entró el imprentero.</p>"
+ "solucion": "<p><strong>Paso 1:</strong> regla impreso × 3 − 10 → Carta 02 = 32 · Carta 03 = 14 · Carta 05 = 50.</p><p><strong>Paso 2:</strong> nota vigente: 3 × 32 − 14 = 82.</p><p><strong>Paso 3:</strong> 82 es par → regla A → 1928 (ráfagas de 1, 9, 2 y 8 golpes).</p><p><strong>Paso 4:</strong> HALE.</p><p><strong>Paso 5:</strong> HAL50.</p><p><strong>Retos:</strong> Ibarra pagó $28.000 · entró el imprentero.</p>",
+ "decl": {
+  "ibarra": {
+   "who": "Ibarra",
+   "role": "socio de Cortés · declaración",
+   "file": "c9-ibarra.mp3",
+   "need": "s3",
+   "text": "Salí del edificio a las 18:30 y me fui a mi pensión."
+  },
+  "montalvo": {
+   "who": "Montalvo",
+   "role": "rival político de Cortés · declaración",
+   "file": "c9-montalvo.mp3",
+   "need": "s3",
+   "text": "Estuve en el Club Jazz desde las 18:30 hasta las 19:30."
+  },
+  "lorca": {
+   "who": "Lorca",
+   "role": "imprentero · declaración",
+   "file": "c9-lorca.mp3",
+   "need": "s3",
+   "text": "Estuve en mi imprenta hasta las 19:00; después llevé la tinta al archivo."
+  },
+  "hale": {
+   "who": "Clara Hale",
+   "role": "secretaria de Cortés · declaración",
+   "file": "c9-hale.mp3",
+   "need": "s3",
+   "text": "Estuve en mi escritorio, en el piso de abajo. Cortés me dejó trabajando y no oí nada."
+  }
+ }
 };

@@ -158,5 +158,28 @@
    "help": "Se revisan los datos del dossier del caso, en el libro."
   }
  ],
- "solucion": "<p><strong>Paso 1:</strong> regla impreso × 2 − 4 → Carta 02 = 24 · Carta 03 = 12 · Carta 05 = 36.</p><p><strong>Paso 2:</strong> (24 + 12) × 3 módulos en rojo = 108.</p><p><strong>Paso 3:</strong> 108 es par → tabla A → 592.</p><p><strong>Paso 4:</strong> orden de caída SRLC (soporte vital, reactor, laboratorio, comunicaciones).</p><p><strong>Paso 5:</strong> SRLC36.</p><p><strong>Retos:</strong> 180 minutos de oxígeno · el último módulo se apagó a las 03:26.</p>"
+ "solucion": "<p><strong>Paso 1:</strong> regla impreso × 2 − 4 → Carta 02 = 24 · Carta 03 = 12 · Carta 05 = 36.</p><p><strong>Paso 2:</strong> (24 + 12) × 3 módulos en rojo = 108.</p><p><strong>Paso 3:</strong> 108 es par → tabla A → 592.</p><p><strong>Paso 4:</strong> orden de caída SRLC (soporte vital, reactor, laboratorio, comunicaciones).</p><p><strong>Paso 5:</strong> SRLC36.</p><p><strong>Retos:</strong> 180 minutos de oxígeno · el último módulo se apagó a las 03:26.</p>",
+ "decl": {
+  "ramos": {
+   "who": "Técnico Ramos",
+   "role": "comunicaciones · grabado durante la evacuación",
+   "file": "c8-ramos.mp3",
+   "need": "s3",
+   "text": "¡Comunicaciones cayó primero, lo vi en mi panel!"
+  },
+  "okoye": {
+   "who": "Ingeniera Okoye",
+   "role": "reactor · grabado durante la evacuación",
+   "file": "c8-okoye.mp3",
+   "need": "s3",
+   "text": "El reactor se apagó solo, antes que todo lo demás."
+  },
+  "halvorsen": {
+   "who": "Comandante Halvorsen",
+   "role": "mando de la estación · grabado durante la evacuación",
+   "file": "c8-halvorsen.mp3",
+   "need": "s3",
+   "text": "No me fío de los paneles. Evacuamos y punto."
+  }
+ }
 };
