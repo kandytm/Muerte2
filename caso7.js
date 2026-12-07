@@ -3,7 +3,7 @@
  "n": 7,
  "final": true,
  "titulo": "La firma del búho",
- "limitMin": 120,
+ "limitMin": 90,
  "music": "ambiente-c7.mp3",
  "hero": "img/c7.jpg",
  "lock": {

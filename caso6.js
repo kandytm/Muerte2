@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[6]={
  "n": 6,
  "titulo": "El silencio del payaso",
- "limitMin": 120,
+ "limitMin": 90,
  "music": "ambiente-c6.mp3",
  "hero": "img/c6.jpg",
  "decl": {

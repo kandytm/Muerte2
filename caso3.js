@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[3]={
  "n": 3,
  "titulo": "Vendimia amarga",
- "limitMin": 90,
+ "limitMin": 60,
  "music": "ambiente-c3.mp3",
  "hero": "img/c3.jpg",
  "decl": {

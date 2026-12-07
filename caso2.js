@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[2]={
  "n": 2,
  "titulo": "La noche de los fuegos",
- "limitMin": 60,
+ "limitMin": 45,
  "music": "ambiente-c2.mp3",
  "hero": "img/c2.jpg",
  "decl": {

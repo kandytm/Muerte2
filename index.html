@@ -160,7 +160,7 @@ function setCaso(n){if(!CASOS[n]||CUR===n)return;CUR=n;K=CASOS[n];LIMIT0=K.limit
   const g=$('#game');$('#game-img').src=JUEGO.img;$('#game-img').alt=JUEGO.nombre;g.style.setProperty('--foco',JUEGO.foco);g.classList.toggle('titulado',!!JUEGO.tituloEnImagen);
   $('#game-name').textContent=JUEGO.nombre;$('#game-sub').textContent=JUEGO.sub;$('#cap').textContent='Cronómetro';
   const rt=$('#reglas-t');if(rt)rt.textContent=K.limitMin+':00';}
-const LISTA=[{n:1,t:'Último brindis en la villa del lago',d:'fácil',m:60},{n:2,t:'La noche de los fuegos',d:'fácil',m:60},{n:3,t:'Vendimia amarga',d:'media',m:90},{n:4,t:'Crimen a la medida',d:'media',m:90},{n:5,t:'Regreso al amanecer',d:'difícil',m:120},{n:6,t:'El silencio del payaso',d:'difícil',m:120},{n:7,t:'La firma del búho',d:'final',m:120}];
+const LISTA=[{n:1,t:'Último brindis en la villa del lago',d:'fácil',m:45},{n:2,t:'La noche de los fuegos',d:'fácil',m:45},{n:3,t:'Vendimia amarga',d:'media',m:60},{n:4,t:'Crimen a la medida',d:'media',m:60},{n:5,t:'Regreso al amanecer',d:'difícil',m:90},{n:6,t:'El silencio del payaso',d:'difícil',m:90},{n:7,t:'La firma del búho',d:'final',m:90}];
 const LISTAT=[{n:8,t:'Escape de la Estación Orbital',g:'Ciencia ficción',m:35},{n:9,t:'El Archivo Confidencial',g:'Noir',m:40},{n:10,t:'La Noche del Ritual',g:'Terror gótico',m:45}];
 const PEN=120000, HPEN=120000, RBONUS=120000, RFAIL=60000;
 const now=()=>Date.now();
@@ -188,15 +188,17 @@ function penalize(ms,msg){const c=C();if(!c.started||c.end)return;c.penalty=(c.p
 
 /* ================= audio ================= */
 const POOL_MM=['ambiente-c1.mp3','ambiente-c2.mp3','ambiente-c3.mp3','ambiente-c4.mp3','ambiente-c5.mp3','ambiente-c6.mp3','musica-1.mp3','musica-2.mp3','musica-3.mp3','musica-4.mp3'];   /* sorteo por partida en los casos 1–6; Final y Trilogía conservan su música */
+/* volumen por Web Audio: en iPhone/iPad (y algunos Android) audio.volume no hace nada; la ganancia sí */
+const WA={ctx:null,set(o,v){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();}if(this.ctx.state==='suspended')this.ctx.resume();if(!o.g){const s=this.ctx.createMediaElementSource(o.el);o.g=this.ctx.createGain();s.connect(o.g);o.g.connect(this.ctx.destination);}o.el.volume=1;o.g.gain.value=v;}catch(e){o.el.volume=v;}}};
 const Music={el:null,on:false,duck:false,
   vol(){return S.vol*(this.duck?.3:1);},
-  apply(){if(this.el)this.el.volume=Math.min(1,this.on?this.vol():0);Tick.apply();},
+  apply(){if(this.el)WA.set(this,Math.min(1,this.on?this.vol():0));Tick.apply();},
   pick(){const pool=(K.n>=1&&K.n<=6)?POOL_MM:[K.music];const c=C();let op=pool.filter(f=>f!==S.lastMus);if(!op.length)op=pool;const f=op[Math.floor(Math.random()*op.length)];c.mus=f;S.lastMus=f;save();return f;},
-  start(){this.on=true;const c=C();const f=c.mus||this.pick();if(!this.el||this.f!==f){if(this.el)this.el.pause();this.el=new Audio('audio/'+f);this.el.loop=true;this.f=f;}this.el.volume=Math.min(1,this.vol());this.el.play().catch(()=>{});Tick.start();this.apply();},
+  start(){this.on=true;const c=C();const f=c.mus||this.pick();if(!this.el||this.f!==f){if(this.el)this.el.pause();this.el=new Audio('audio/'+f);this.g=null;this.el.loop=true;this.f=f;}WA.set(this,Math.min(1,this.vol()));this.el.play().catch(()=>{});Tick.start();this.apply();},
   stop(){this.on=false;if(this.el)this.el.pause();this.apply();}};
 const Tick={el:null,start(){if(!this.el){this.el=new Audio('audio/tictac.mp3');this.el.loop=true;this.el.volume=0;}this.apply();},
   lvl(){const c=C();return(S.tick!==false&&Music.on&&c.started&&!c.paused&&!c.end&&!c.defeated)?S.tickVol*(Music.duck?.25:1):0;},
-  apply(){if(!this.el)return;const v=Math.min(1,this.lvl());this.el.volume=v;if(v===0){if(!this.el.paused)this.el.pause();}else if(this.el.paused)this.el.play().catch(()=>{});}};
+  apply(){if(!this.el)return;const v=Math.min(1,this.lvl());WA.set(this,v);if(v===0){if(!this.el.paused)this.el.pause();}else if(this.el.paused)this.el.play().catch(()=>{});}};
 const SFX={snd(n,v){try{const a=new Audio('audio/fx-'+n+'.mp3');a.volume=v;a.play().catch(()=>{});}catch(e){}},
   ok(){this.snd('ok',.7)},bad(){this.snd('bad',.8)},unlock(){this.snd('unlock',.7)},stamp(){this.snd('stamp',.85)},win(){this.snd('win',.75)}};
 /* fanfarria solo al terminar el Final de Muerte a Medianoche o una aventura de la Trilogía: una de las cuatro al azar (sin repetir la anterior); los aplausos suenan debajo. Los casos 1–6 conservan sello + acierto. */
@@ -273,7 +275,7 @@ const V={
  home(){
   const un=S.key;
   const t1=`<div class="card ${un?'':'lock'}">${un?'':'<div class="bloq">BLOQUEADO</div>'}
-    <div class="ghead"><div class="gtxt"><h2>Muerte a Medianoche</h2><div class="muted small">Misterio para parejas y amigos · Temporada 1</div></div><img class="gimg" src="img/grupo-mm1.jpg" alt=""></div>
+    <div class="ghead"><div class="gtxt"><h2>Muerte a Medianoche</h2><div class="muted small">Misterio para resolver solo, en equipo o en competencia · Temporada 1</div></div><img class="gimg" src="img/grupo-mm1.jpg" alt=""></div>
     <p>6 casos y un Final para ver quién es el investigador más hábil, solo o en equipo</p>
     ${un?'<a class="btn main" href="#/casos">ABRIR CASOS</a>'
         :`<button class="btn gold" id="pedirclave">INGRESE CLAVE DE COMPRA</button>
@@ -306,7 +308,7 @@ const V={
  inicio(){const c=C();
   if(c.started&&K.tipo==='escape')return c.solved?V.resultado():V.pasos();
   if(c.started)return `<div class="panel"><h2>${c.solved?'Caso resuelto':'Partida en curso'}</h2><p class="muted">La música y el cronómetro ya están en marcha.</p>${VOLVER}</div>`;
-  const sel=S.duel?'duelo':S.profile;const nota={novato:'Novato: tiempo máximo completo ('+fmt(LIMIT0)+'). Se puede pausar y reiniciar. Si se acaba el tiempo, igual se puede terminar (rango C).',inspector:'Inspector: sin pausa ni reinicio. Reducción del tiempo máximo en un 20% ('+fmt(Math.round(LIMIT0*REDUCCION))+' en vez de '+fmt(LIMIT0)+'). Al llegar a 00:00 el caso termina.',duelo:'Duelo: dos jugadores, un teléfono cada uno, el mismo caso e inicio simultáneo. '+(K.tipo==='escape'?'Una sola respuesta en el último paso: si se falla, se pierde, aunque el otro jugador no hubiera terminado.':'Una sola acusación: si se falla, se pierde, aunque el otro jugador no hubiera terminado.')+' Sin pausa ni reinicio.'}[sel];
+  const sel=S.duel?'duelo':S.profile;const nota={novato:'Novato: tiempo máximo completo ('+fmt(LIMIT0)+'). Se puede pausar y reiniciar. Si se acaba el tiempo, igual se puede terminar (rango C).',inspector:'Inspector: sin pausa ni reinicio. Reducción del tiempo máximo en un 20%. Al llegar a 00:00 el caso termina.',duelo:'Duelo: dos jugadores, un teléfono cada uno, el mismo caso e inicio simultáneo. '+(K.tipo==='escape'?'Una sola respuesta en el último paso: si se falla, se pierde, aunque el otro jugador no hubiera terminado.':'Una sola acusación: si se falla, se pierde, aunque el otro jugador no hubiera terminado.')+' Sin pausa ni reinicio.'}[sel];
   const un=K.tipo==='escape'?S.keyT:S.key;
   const intro=K.tipo==='escape'?`<div class="card"><div class="kick">Aventura ${K.aventura} · ${K.genero}</div><p>${K.intro}</p><p class="small muted">Las cartas impresas del juego se ponen sobre la mesa y el teléfono, en el centro. Son 5 pasos: calibrar el mazo con la regla del libro, resolver con el libro y las cartas, escuchar la Carta 04 y abrir la cerradura final (Carta 05). Cada error y cada pista restan 2:00.</p></div>`:'';
   return `<div class="panel">${intro}<h2>Perfil de juego</h2>

@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[1]={
  "n": 1,
  "titulo": "Último brindis en la villa del lago",
- "limitMin": 60,
+ "limitMin": 45,
  "music": "ambiente-c1.mp3",
  "hero": "img/c1.jpg",
  "decl": {

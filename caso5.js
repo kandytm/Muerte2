@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[5]={
  "n": 5,
  "titulo": "Regreso al amanecer",
- "limitMin": 120,
+ "limitMin": 90,
  "music": "ambiente-c5.mp3",
  "hero": "img/c5.jpg",
  "decl": {

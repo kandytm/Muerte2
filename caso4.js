@@ -2,7 +2,7 @@
 (window.CASOS=window.CASOS||{})[4]={
  "n": 4,
  "titulo": "Crimen a la medida",
- "limitMin": 90,
+ "limitMin": 60,
  "music": "ambiente-c4.mp3",
  "hero": "img/c4.jpg",
  "decl": {
