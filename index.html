@@ -347,7 +347,7 @@ pasos(){const c=C(),n=c.step||0,i=Math.min(n,K.pasos.length-1),p=K.pasos[i];c.sh
    <p>${c.duel?'<b>Duelo: una sola oportunidad.</b> Si se aciertan las tres, se gana. Si se falla, se pierde.':'Solo con seguridad. Cada error resta 2:00.'}</p>
    <form id="f-acc" class="card">${grp('c')}${grp('m')}${grp('t')}<button class="btn main" type="submit">Presentar acusación</button><div class="err" id="amsg"></div></form></div>`;},
  derrota(){const c=C();const why=c.duelLost?(K.tipo==='escape'?'La respuesta final no fue correcta.':'La acusación no fue perfecta.'):c.rivalWon?'El rival ya acusó bien.':'Se acabó el tiempo.';
-  return `<div class="panel" style="text-align:center"><div class="stamp">${c.duel?'DUELO PERDIDO':'TIEMPO AGOTADO'}</div><h2>${c.duel?'Duelo perdido':'Caso no resuelto'}</h2><p>${why} Se puede intentar de nuevo desde cero.</p><button class="btn main" id="retry">↺ Intentar de nuevo</button></div>`;},
+  return `<div class="panel" style="text-align:center"><div class="stamp">${c.duel?'DUELO PERDIDO':'TIEMPO AGOTADO'}</div><h2>${c.duel?'Duelo perdido':K.tipo==='escape'?'Aventura no resuelta':'Caso no resuelto'}</h2><p>${why} Se puede intentar de nuevo desde cero.</p><button class="btn main" id="retry">↺ Intentar de nuevo</button></div>`;},
  resultado(){const c=C(),esc=K.tipo==='escape',hints=esc?(c.hn||0):c.hints.filter(Boolean).length;
   const pts=esc?100-hints*5-Math.min(c.errors,10)*3-(c.released?25:0):100-hints*15-Math.min(c.errors,10)*3-c.sent*8;let rank=c.late?'C':(pts>=88?'S':pts>=70?'A':pts>=50?'B':'C');if(esc&&c.released&&(rank==='S'||rank==='A'))rank='B';
   const cap={S:'Sin una sombra de duda',A:'Un trabajo limpio',B:'Resuelto con esfuerzo',C:c.late?'Resuelto fuera de tiempo':'Resuelto, por los pelos'}[rank];
@@ -373,6 +373,7 @@ function route(soft){
   if(lista){const ruta=h.replace(/^#\/?/,'');hudLista(ruta);v.innerHTML=ruta==='casos'?V.casos():ruta==='trilogia'?V.trilogia():V.home();ui();return;}
   const nCaso=m?+m[1]:0;
   if(!CASOS[nCaso]){go('#/casos');return;}
+  if(C().started&&C().n!==nCaso&&C().end){Voice.stop();Music.stop();const k0=S.key;S.c=freshC();S.key=k0;save();}   /* partida ya terminada (resuelta o perdida): se cierra sola al abrir otro juego */
   if(C().started&&C().n!==nCaso){v.innerHTML=V.otraPartida();ui();const b=$('#abandonar');if(b)b.onclick=()=>{Voice.stop();Music.stop();const k=S.key;S.c=freshC();S.key=k;save();Route.last=null;go('#/c'+nCaso);};return;}   /* hay otra partida en curso */
   setCaso(nCaso);tick();
   if(K.final&&!S.u7){v.innerHTML=V.cerrado();ui();return;}

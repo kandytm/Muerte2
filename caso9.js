@@ -24,7 +24,7 @@
    "k": 1,
    "kick": "Paso 1 · Calibrar el mazo",
    "titulo": "Calibrar el mazo",
-   "texto": "Se convierte el valor impreso de las cartas con la regla de conversión del Caso 2 (primera página del caso, en el libro). Se escribe el valor ya convertido de la Carta 02 y de la Carta 03.",
+   "texto": "Se convierte el valor impreso de las cartas con la regla de conversión de la Aventura 2 (primera página de la aventura, en el libro). Se escribe el valor ya convertido de la Carta 02 y de la Carta 03.",
    "campos": [
     {
      "l": "Carta 02 convertida",
@@ -40,7 +40,7 @@
     "14"
    ],
    "pistas": [
-    "El valor impreso está en la esquina de cada carta, y la regla de conversión, en la primera página del Caso 2 del libro.",
+    "El valor impreso está en la esquina de cada carta, y la regla de conversión, en la primera página de la Aventura 2 del libro.",
     "La regla se aplica a cada carta por separado: primero se multiplica y después se resta."
    ],
    "audio": false,
