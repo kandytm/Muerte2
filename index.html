@@ -199,7 +199,11 @@ const Tick={el:null,start(){if(!this.el){this.el=new Audio('audio/tictac.mp3');t
   apply(){if(!this.el)return;const v=Math.min(1,this.lvl());this.el.volume=v;if(v===0){if(!this.el.paused)this.el.pause();}else if(this.el.paused)this.el.play().catch(()=>{});}};
 const SFX={snd(n,v){try{const a=new Audio('audio/fx-'+n+'.mp3');a.volume=v;a.play().catch(()=>{});}catch(e){}},
   ok(){this.snd('ok',.7)},bad(){this.snd('bad',.8)},unlock(){this.snd('unlock',.7)},stamp(){this.snd('stamp',.85)},win(){this.snd('win',.75)}};
-function Celebrar(g){try{const a=new Audio('audio/aplausos.mp3');a.volume=.9;a.play().catch(()=>{});if(g){setTimeout(()=>SFX.win(),900);setTimeout(()=>{try{const b=new Audio('audio/aplausos.mp3');b.volume=.8;b.play().catch(()=>{});}catch(e){}},5200);}
+/* fanfarria solo al terminar el Final de Muerte a Medianoche o una aventura de la Trilogía: una de las cuatro al azar (sin repetir la anterior); los aplausos suenan debajo. Los casos 1–6 conservan sello + acierto. */
+const FANF=['fanfarria-1.mp3','fanfarria-2.mp3','fanfarria-3.mp3','fanfarria-4.mp3'];
+function Fanfarria(){const fb=()=>{SFX.stamp();setTimeout(()=>SFX.ok(),300);};try{const op=FANF.filter(f=>f!==S.lastFan),f=op[Math.floor(Math.random()*op.length)];S.lastFan=f;save();
+  const a=new Audio('audio/'+f);a.volume=.85;Music.duck=true;Music.apply();const fin=()=>{Music.duck=false;Music.apply();};a.addEventListener('ended',fin);a.addEventListener('error',()=>{fin();fb();});a.play().catch(()=>{fin();fb();});}catch(e){fb();}}
+function Celebrar(g){try{if(K.final||K.tipo==='escape')Fanfarria();else{SFX.stamp();setTimeout(()=>SFX.ok(),300);}const a=new Audio('audio/aplausos.mp3');a.volume=.9;a.play().catch(()=>{});if(g){setTimeout(()=>{try{const b=new Audio('audio/aplausos.mp3');b.volume=.8;b.play().catch(()=>{});}catch(e){}},5200);}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999';document.body.appendChild(cv);
   const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=g?['#ffd34a','#ff2d78','#00ffcc','#fff','#8b6cff','#ffb300']:['#ff2d78','#00ffcc','#ffe04a','#fff','#8b6cff'],T=g?15000:6000;
   const p=[...Array(g?420:160)].map(()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));const t0=performance.now();
@@ -420,7 +424,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id==='f-ini')return
   if(f.id==='f-keyt'){const g=KEYT[h53(norm(f.k.value))];if(!g){SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#kmsgt').textContent='Esa clave no es válida. Se debe revisar la clave del libro de la Trilogía.';return;}S.keyT=true;save();SFX.ok();toast('¡Clave válida! Elige una aventura');go('#/trilogia');return;}
   if(f.id==='f-paso'){const i=c.step||0,p=K.pasos[i];if(!p||c.end)return;const vals=p.campos.map((_,j)=>norm(f['a'+j].value));if(vals.some(x=>!x))return;
     if(p.resp.every((r,j)=>vals[j]===norm(r))){c.step=i+1;c.rel=null;save();
-      if(c.step>=K.pasos.length){c.solved=true;c.end=now();save();SFX.stamp();setTimeout(()=>SFX.ok(),300);Music.duck=false;Senal.stop();route(true);tick();Celebrar(false);}
+      if(c.step>=K.pasos.length){c.solved=true;c.end=now();save();Music.duck=false;Senal.stop();route(true);tick();Celebrar(false);}
       else{SFX.win();toast('¡Correcto! Sigue el paso '+(i+2));route(true);}}
     else{c.errors++;
       if(c.duel&&i===K.pasos.length-1){c.duelLost=true;c.defeated=true;c.end=now();save();SFX.bad();Music.stop();route(true);tick();return;}
@@ -435,7 +439,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id==='f-ini')return
   if(f.id==='f-acc'){
     if(c.duel&&f.dataset.armed!=='1'){f.dataset.armed='1';const b=f.querySelector('button');b.textContent='¿Confirmar? Es la única oportunidad';setTimeout(()=>{if(f.isConnected){f.dataset.armed='0';b.textContent='Presentar acusación';}},4000);return;}
     const fd=new FormData(f),A=K.acusar,ok=(+fd.get('c')===A.c.ok)+(+fd.get('m')===A.m.ok)+(+fd.get('t')===A.t.ok);
-    if(ok===3){c.solved=true;c.end=now();save();SFX.stamp();setTimeout(()=>SFX.ok(),300);Music.duck=false;route(true);tick();Celebrar(!!K.final);}
+    if(ok===3){c.solved=true;c.end=now();save();Music.duck=false;route(true);tick();Celebrar(!!K.final);}
     else if(c.duel){c.duelLost=true;c.defeated=true;c.end=now();c.sent++;save();SFX.bad();Music.stop();route(true);tick();}
     else{c.sent++;save();penalize(PEN,'Error: −2:00');SFX.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400);$('#amsg').textContent='Acertaste '+ok+' de 3 (−2:00). Se puede reintentar o volver a revisar los antecedentes o buscar pistas.';}}
 });
